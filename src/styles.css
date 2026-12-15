@@ -858,40 +858,56 @@ html.has-cursor textarea {
 
 /* ---------- Hero scene: developer at a desk (SVG) ---------- */
 .hero-scene {
-  --sc-desk: #2c2c34;
-  --sc-desk-leg: #3a3a44;
-  --sc-frame: #2f2f38;
-  --sc-screen: #101015;
-  --sc-chair: #34343d;
-  --sc-chair-dark: #26262d;
+  /* Night room (dark mode) */
+  --sc-wall-top: #1b1b22;
+  --sc-wall-bottom: #15151b;
+  --sc-floor-top: #1d1a19;
+  --sc-floor-bottom: #121112;
+  --sc-glass-top: #18223d;
+  --sc-glass-bottom: #2b3a63;
+  --sc-window-frame: #2d2d35;
+  --sc-window-light: #7c9cff;
+  --sc-halo: rgba(255, 106, 61, 0.1);
+  --sc-screenlight: #8fb0ff;
+  --sc-wood-top: #8a6446;
+  --sc-wood-light: #6e4e36;
+  --sc-wood: #4e3624;
+  --sc-desk-leg: #2c2c33;
   --sc-skin: #c68863;
-  --sc-skin-shade: #a8704f;
-  --sc-hair: #1e1916;
-  --sc-hoodie: var(--brand-accent);
-  --sc-hoodie-far: color-mix(in srgb, var(--brand-accent) 70%, #000);
-  --sc-pants: #3c4778;
-  --sc-shoe: #eeebe4;
-  --sc-pot: #b8664a;
-  --sc-leaf: #4fb08f;
-  --sc-mug: var(--cool);
-  --sc-glow-warm: rgba(255, 106, 61, 0.28);
-  --sc-glow-cool: rgba(124, 156, 255, 0.1);
-  --sc-beam: rgba(124, 156, 255, 0.35);
+  --sc-skin-light: #dba07a;
+  --sc-skin-shade: #9a6446;
+  --sc-hair: #1c1613;
+  --sc-hair-light: #3b2d25;
+  --sc-hoodie: #b8482c;
+  --sc-hoodie-light: #d65c3b;
+  --sc-hoodie-dark: #7d2e1b;
+  --sc-pants: #263252;
+  --sc-pants-light: #34446d;
+  --sc-shoe: #ecebe6;
+  --sc-mug: #e9e6df;
+  --sc-mug-dark: #bdb8ad;
+  --sc-shadow: rgba(0, 0, 0, 0.55);
   width: 100%;
   height: 100%;
   will-change: transform;
 }
 :root[data-theme="light"] .hero-scene {
-  --sc-desk: #d6cfc3;
-  --sc-desk-leg: #c2b9aa;
-  --sc-frame: #1f1f25;
-  --sc-chair: #2e2e36;
-  --sc-chair-dark: #232329;
-  --sc-pants: #34406e;
-  --sc-shoe: #141417;
-  --sc-glow-warm: rgba(255, 106, 61, 0.22);
-  --sc-glow-cool: rgba(74, 100, 216, 0.08);
-  --sc-beam: rgba(74, 100, 216, 0.18);
+  /* Daylight room (light mode) */
+  --sc-wall-top: #efe9e0;
+  --sc-wall-bottom: #e6dfd4;
+  --sc-floor-top: #d8cdbd;
+  --sc-floor-bottom: #cbbfae;
+  --sc-glass-top: #cfe3f3;
+  --sc-glass-bottom: #f3efe4;
+  --sc-window-frame: #fbf8f3;
+  --sc-window-light: #fff3d6;
+  --sc-halo: rgba(255, 196, 140, 0.18);
+  --sc-screenlight: #b9ccff;
+  --sc-wood-top: #d9b48a;
+  --sc-wood-light: #c49a6c;
+  --sc-wood: #a27a50;
+  --sc-desk-leg: #3a3a42;
+  --sc-shadow: rgba(60, 45, 30, 0.28);
 }
 .hero-scene svg {
   display: block;
@@ -900,93 +916,104 @@ html.has-cursor textarea {
   overflow: visible;
 }
 /* Only animated parts use their own box as transform origin; static shapes keep
-   their SVG transform attributes (e.g. rotated leaves) untouched. */
+   their SVG transform attributes untouched. */
 .scene-orbit,
 .scene-line,
 .scene-hand,
 .scene-head,
 .scene-body,
 .scene-leaves,
+.scene-eye,
 .scene-float,
 .scene-bar,
 .scene-steam path {
   transform-box: fill-box;
 }
-.scene-stop-warm { stop-color: var(--sc-glow-warm); }
-.scene-stop-cool { stop-color: var(--sc-glow-cool); }
-.scene-stop-beam { stop-color: var(--sc-beam); }
-.scene-stop-none { stop-color: transparent; }
-.scene-disc { fill: var(--bg-2); }
 .scene-orbit {
   fill: none;
   stroke: var(--line-2);
   stroke-dasharray: 2 9;
   transform-origin: center;
-  animation: scene-spin 60s linear infinite;
+  animation: scene-spin 80s linear infinite;
 }
-.scene-shadow { fill: var(--ink); opacity: 0.07; }
-.scene-desk { fill: var(--sc-desk); }
+.scene-window-frame { fill: var(--sc-window-frame); }
+.scene-window-bars { fill: none; stroke: var(--sc-window-frame); stroke-width: 4; }
+.scene-sill { fill: var(--sc-window-frame); }
+.scene-window-sky { fill: #ffffff; opacity: 0.8; }
+.scene-moon { fill: #f4f1e6; }
+.scene-window-beam { opacity: 0.35; }
+:root[data-theme="light"] .scene-window-sky { display: none; }
+:root[data-theme="light"] .scene-window-beam { opacity: 0.9; }
+.scene-skirting { stroke: var(--line-2); stroke-width: 1; }
+.scene-shadows { fill: var(--sc-shadow); }
+.scene-leaf-vein { fill: none; stroke: rgba(255, 255, 255, 0.25); stroke-width: 0.8; }
 .scene-desk-leg { fill: var(--sc-desk-leg); }
-.scene-frame { fill: var(--sc-frame); }
-.scene-screen { fill: var(--sc-screen); }
-.scene-beam { animation: scene-flicker 5s ease-in-out infinite; }
-.scene-dot { fill: #3a3a44; }
-.scene-code { fill: #5b5b66; }
-.scene-code--a { fill: #ff6a3d; }
-.scene-code--b { fill: #7c9cff; }
+.scene-cable { fill: none; stroke: #1a1a1f; stroke-width: 1.4; }
+.scene-stand { fill: #2a2a31; }
+.scene-code { fill: #4b5570; }
+.scene-code--a { fill: #ff7a50; }
+.scene-code--b { fill: #8aa6ff; }
 .scene-code--c { fill: #e8c872; }
 .scene-line {
   transform-origin: left center;
-  animation: scene-type 7.2s cubic-bezier(0.65, 0, 0.35, 1) infinite both;
-  animation-delay: calc(var(--i) * 0.55s);
+  animation: scene-type 8s cubic-bezier(0.65, 0, 0.35, 1) infinite both;
+  animation-delay: calc(var(--i) * 0.6s);
 }
 .scene-caret {
-  fill: #eeebe4;
-  animation: scene-blink 1s steps(1) infinite;
+  fill: #dfe6ff;
+  animation: scene-blink 1.1s steps(1) infinite;
 }
-.scene-keyboard { fill: var(--sc-frame); }
-.scene-mug { fill: var(--sc-mug); }
-.scene-mug-handle { fill: none; stroke: var(--sc-mug); stroke-width: 3; }
+.scene-keyboard { fill: #2a2a31; }
+.scene-keys { stroke: #4a4a55; stroke-width: 0.8; stroke-dasharray: 2.2 1.2; }
+.scene-mug-handle { fill: none; stroke: var(--sc-mug-dark); stroke-width: 2.4; }
 .scene-steam path {
   fill: none;
   stroke: var(--ink-3);
-  stroke-width: 2;
+  stroke-width: 1.6;
   stroke-linecap: round;
   opacity: 0;
-  animation: scene-steam 3.2s ease-out infinite;
+  animation: scene-steam 3.6s ease-out infinite;
 }
-.scene-steam path:nth-child(2) { animation-delay: 1.6s; }
-.scene-chair { fill: var(--sc-chair); }
-.scene-chair-dark { fill: var(--sc-chair-dark); }
-.scene-pants { fill: var(--sc-pants); }
+.scene-steam path:nth-child(2) { animation-delay: 1.8s; }
+.scene-chair-dark { stroke: #1f1f25; stroke-linecap: round; }
+.scene-chair-metal { fill: #2f2f37; }
+.scene-caster { fill: #18181c; }
+.scene-pants-far { fill: #1d2743; }
+.scene-shoe-far { fill: #cfcdc6; }
+.scene-pants-seam { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 1; }
 .scene-shoe { fill: var(--sc-shoe); }
-.scene-hoodie { fill: var(--sc-hoodie); }
-.scene-skin { fill: var(--sc-skin); }
-.scene-ear { fill: var(--sc-skin-shade); }
-.scene-hair { fill: var(--sc-hair); }
-.scene-eye { fill: var(--sc-hair); }
-.scene-glasses { fill: none; stroke: var(--sc-hair); stroke-width: 1.6; }
-.scene-arm {
-  fill: none;
-  stroke: var(--sc-hoodie);
-  stroke-width: 13;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.scene-sole { stroke: #b9b6ad; stroke-width: 2.4; }
+.scene-hood { fill: var(--sc-hoodie-dark); }
+.scene-fold { fill: none; stroke: rgba(0, 0, 0, 0.18); stroke-width: 1.4; stroke-linecap: round; }
+.scene-drawstring { stroke: #f1ece4; stroke-width: 1.2; stroke-linecap: round; opacity: 0.8; }
+.scene-sleeve-far { fill: var(--sc-hoodie-dark); }
+.scene-hand-far { fill: var(--sc-skin-shade); }
+.scene-cuff { fill: var(--sc-hoodie-dark); }
+.scene-knuckle { fill: none; stroke: var(--sc-skin-shade); stroke-width: 0.8; opacity: 0.7; }
+.scene-jaw { fill: var(--sc-skin-shade); opacity: 0.5; }
+.scene-lips { stroke: #8a4a36; stroke-width: 1.1; stroke-linecap: round; }
+.scene-hair-strand { fill: none; stroke: var(--sc-hair-light); stroke-width: 1; opacity: 0.9; }
+.scene-ear { fill: var(--sc-skin); stroke: var(--sc-skin-shade); stroke-width: 0.8; }
+.scene-ear-inner { fill: none; stroke: var(--sc-skin-shade); stroke-width: 0.9; }
+.scene-brow { fill: none; stroke: var(--sc-hair); stroke-width: 1.8; stroke-linecap: round; }
+.scene-eye {
+  transform-origin: center;
+  animation: scene-eye-blink 5.5s ease-in-out infinite;
 }
-.scene-arm--far { stroke: var(--sc-hoodie-far); }
-.scene-hand { animation: scene-typing 0.42s ease-in-out infinite alternate; }
-.scene-hand--far { animation-delay: -0.21s; }
+.scene-screenlight { mix-blend-mode: screen; opacity: 0.45; pointer-events: none; }
+:root[data-theme="light"] .scene-screenlight { mix-blend-mode: soft-light; opacity: 0.6; }
+.scene-hand { animation: scene-typing 0.38s ease-in-out infinite alternate; }
+.scene-hand--far { animation-delay: -0.19s; }
 .scene-head {
-  transform-origin: 30% 95%;
-  animation: scene-nod 4.8s ease-in-out infinite;
+  transform-origin: 20% 100%;
+  animation: scene-nod 6s ease-in-out infinite;
 }
 .scene-body {
   transform-origin: 30% 100%;
-  animation: scene-breathe 4.8s ease-in-out infinite;
+  animation: scene-breathe 5s ease-in-out infinite;
 }
-.scene-pot { fill: var(--sc-pot); }
-.scene-leaves { fill: var(--sc-leaf); transform-origin: 50% 100%; animation: scene-sway 5s ease-in-out infinite; }
-.scene-float { animation: scene-float 6s ease-in-out infinite; animation-delay: calc(var(--f) * -2s); }
+.scene-leaves { transform-origin: 50% 100%; animation: scene-sway 7s ease-in-out infinite; }
+.scene-float { animation: scene-float 7s ease-in-out infinite; animation-delay: calc(var(--f) * -2.3s); }
 .scene-chip { fill: var(--bg); stroke: var(--line-2); }
 .scene-chip-text {
   font-family: var(--mono);
@@ -999,8 +1026,8 @@ html.has-cursor textarea {
 .scene-bar {
   fill: var(--line-2);
   transform-origin: 50% 100%;
-  animation: scene-bar 3.6s ease-in-out infinite;
-  animation-delay: calc(var(--b) * 0.25s);
+  animation: scene-bar 4s ease-in-out infinite;
+  animation-delay: calc(var(--b) * 0.28s);
 }
 .scene-bar--hi { fill: var(--accent); }
 .hero-scene.is-paused *,
@@ -1016,35 +1043,35 @@ html.has-cursor textarea {
   90%, 100% { transform: scaleX(1); opacity: 0; }
 }
 @keyframes scene-blink { 50% { opacity: 0; } }
-@keyframes scene-typing { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+@keyframes scene-typing { from { transform: translateY(0); } to { transform: translateY(-1.6px); } }
 @keyframes scene-nod {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(3deg); }
+  50% { transform: rotate(2deg); }
 }
 @keyframes scene-breathe {
   0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(1.012); }
+  50% { transform: scaleY(1.008); }
+}
+@keyframes scene-eye-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
 }
 @keyframes scene-sway {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: rotate(3deg); }
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
 }
 @keyframes scene-float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  50% { transform: translateY(-7px); }
 }
 @keyframes scene-steam {
-  0% { opacity: 0; transform: translateY(6px); }
-  30% { opacity: 0.7; }
-  100% { opacity: 0; transform: translateY(-14px); }
+  0% { opacity: 0; transform: translateY(5px); }
+  30% { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-12px); }
 }
 @keyframes scene-bar {
   0%, 100% { transform: scaleY(0.45); }
   50% { transform: scaleY(1); }
-}
-@keyframes scene-flicker {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.75; }
 }
 .hero-headline {
   font-size: clamp(2.2rem, 4.3vw, 4.4rem);
