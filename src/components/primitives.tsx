@@ -81,7 +81,7 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  y = 36,
+  y = 24,
   as = "div",
 }: {
   children: ReactNode;
@@ -97,7 +97,7 @@ export function Reveal({
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 0.95, ease: EASE_OUT, delay }}
+      transition={{ duration: 1.2, ease: EASE_OUT, delay }}
     >
       {children}
     </Component>
@@ -108,7 +108,7 @@ export function Reveal({
 /* Magnetic — pulls an element toward the pointer                      */
 /* ------------------------------------------------------------------ */
 
-export function Magnetic({ children, strength = 0.35 }: { children: ReactNode; strength?: number }) {
+export function Magnetic({ children, strength = 0.2 }: { children: ReactNode; strength?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -116,8 +116,8 @@ export function Magnetic({ children, strength = 0.35 }: { children: ReactNode; s
     if (!element || prefersReducedMotion() || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const target = element.firstElementChild as HTMLElement | null;
     if (!target) return;
-    const xTo = gsap.quickTo(target, "x", { duration: 0.6, ease: "elastic.out(1, 0.4)" });
-    const yTo = gsap.quickTo(target, "y", { duration: 0.6, ease: "elastic.out(1, 0.4)" });
+    const xTo = gsap.quickTo(target, "x", { duration: 1, ease: "power3.out" });
+    const yTo = gsap.quickTo(target, "y", { duration: 1, ease: "power3.out" });
 
     const move = (event: PointerEvent) => {
       const rect = element.getBoundingClientRect();

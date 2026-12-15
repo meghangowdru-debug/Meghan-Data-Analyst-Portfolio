@@ -69,7 +69,7 @@ export default function Experience() {
 
               <motion.article
                 className="job-card"
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "0px 0px -15% 0px" }}
                 transition={{ duration: 1, ease: EASE_OUT, delay: 0.1 }}

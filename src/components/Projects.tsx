@@ -1,106 +1,83 @@
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Plus } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { useState, type CSSProperties } from "react";
 import { profile, projects, type Project } from "../data/portfolio";
-import { EASE_OUT, gsap, prefersReducedMotion } from "../lib/motion";
+import { EASE_OUT } from "../lib/motion";
 import { GithubIcon } from "./Icons";
 import ProjectView from "./ProjectView";
 import ProjectVisual from "./ProjectVisual";
 import { Magnetic, SectionHeader } from "./primitives";
 
-type Layout = "feature" | "split" | "split-reverse" | "half";
-const layouts: Layout[] = ["feature", "split", "split-reverse", "half", "half"];
+const digits = (value: string) => value.replace(/[^\d.]/g, "");
 
-function ProjectCard({ project, layout, onOpen }: { project: Project; layout: Layout; onOpen: (p: Project) => void }) {
-  const cardRef = useRef<HTMLElement>(null);
-  const mediaRef = useRef<HTMLDivElement>(null);
+/**
+ * Two key results per card: the project's headline figure, plus the first
+ * metric that says something different (all values come from the data file).
+ */
+function keyResults(project: Project) {
+  const { highlight, metrics } = project;
+  const second = metrics.find(
+    (m) => m.label.toLowerCase() !== highlight.label.toLowerCase() && digits(m.value) !== digits(highlight.value),
+  );
+  return [highlight, ...(second ? [{ value: second.value, label: second.label }] : [])];
+}
 
-  // Scroll parallax inside the visual, plus a pointer-driven tilt.
-  useEffect(() => {
-    const card = cardRef.current;
-    const media = mediaRef.current;
-    if (!card || !media || prefersReducedMotion()) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        media,
-        { yPercent: -4 },
-        { yPercent: 4, ease: "none", scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: true } },
-      );
-    }, card);
-
-    const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const rx = gsap.quickTo(media, "rotateX", { duration: 0.8, ease: "power3" });
-    const ry = gsap.quickTo(media, "rotateY", { duration: 0.8, ease: "power3" });
-    const move = (event: PointerEvent) => {
-      const rect = card.getBoundingClientRect();
-      ry(((event.clientX - rect.left) / rect.width - 0.5) * 6);
-      rx(-((event.clientY - rect.top) / rect.height - 0.5) * 6);
-    };
-    const leave = () => {
-      rx(0);
-      ry(0);
-    };
-    if (fine) {
-      card.addEventListener("pointermove", move);
-      card.addEventListener("pointerleave", leave);
-    }
-    return () => {
-      ctx.revert();
-      card.removeEventListener("pointermove", move);
-      card.removeEventListener("pointerleave", leave);
-    };
-  }, []);
-
+function ProjectCard({
+  project,
+  featured,
+  order,
+  onOpen,
+}: {
+  project: Project;
+  featured: boolean;
+  order: number;
+  onOpen: (p: Project) => void;
+}) {
   return (
     <motion.article
-      ref={cardRef}
-      className={`project project--${layout}`}
+      className={`project${featured ? " project--featured" : ""}`}
       style={{ "--project-accent": project.accent } as CSSProperties}
-      initial={{ opacity: 0, y: 70 }}
+      initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={{ duration: 1.1, ease: EASE_OUT }}
+      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+      transition={{ duration: 1.2, ease: EASE_OUT, delay: featured ? 0 : (order % 2) * 0.12 }}
       data-cursor="View"
     >
-      <div className="project-visual">
-        <motion.div
-          className="project-visual-reveal"
-          initial={{ clipPath: "inset(12% 8% 12% 8% round 24px)" }}
-          whileInView={{ clipPath: "inset(0% 0% 0% 0% round 24px)" }}
-          viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-          transition={{ duration: 1.4, ease: EASE_OUT }}
-        >
-          <div className="project-visual-media" ref={mediaRef}>
-            <ProjectVisual project={project} eager={layout === "feature"} />
-          </div>
-        </motion.div>
-        {project.visual === "screenshot" && (
-          <span className="project-highlight" aria-hidden="true">
-            <strong>{project.highlight.value}</strong>
-            <span>{project.highlight.label}</span>
-          </span>
-        )}
+      <div className="project-media">
+        <ProjectVisual project={project} eager={featured} />
       </div>
 
-      <div className="project-info">
-        <div className="project-kicker mono">
-          <span>{project.index}</span>
+      <div className="project-body">
+        <div className="project-meta mono">
+          <span className="project-index">{project.index}</span>
           <span>{project.category}</span>
         </div>
+
         <h3 className="project-title">
           <button type="button" className="project-open" aria-haspopup="dialog" onClick={() => onOpen(project)}>
             {project.title}
           </button>
         </h3>
-        <p className="project-tagline">{project.tagline}</p>
+        <p className="project-tagline">{featured ? project.summary : project.tagline}</p>
+
+        <dl className="project-results">
+          {keyResults(project).map((result) => (
+            <div key={result.label}>
+              <dt>{result.label}</dt>
+              <dd>{result.value}</dd>
+            </div>
+          ))}
+        </dl>
+
         <ul className="tags" aria-label="Technology stack">
           {project.stack.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
+
         <div className="project-actions">
-          <span className="project-more mono" aria-hidden="true">
-            <Plus /> Case study
+          <span className="project-more" aria-hidden="true">
+            View case study <ArrowRight />
           </span>
           <a
             className="project-github"
@@ -121,6 +98,7 @@ function ProjectCard({ project, layout, onOpen }: { project: Project; layout: La
 export default function Projects() {
   const [openId, setOpenId] = useState<string | null>(null);
   const openIndex = projects.findIndex((p) => p.id === openId);
+  const [featured, ...rest] = projects;
 
   return (
     <section className="section projects" id="projects" aria-labelledby="projects-title">
@@ -135,9 +113,12 @@ export default function Projects() {
         />
 
         <div className="project-list">
-          {projects.map((project, i) => (
-            <ProjectCard key={project.id} project={project} layout={layouts[i] ?? "half"} onOpen={(p) => setOpenId(p.id)} />
-          ))}
+          <ProjectCard project={featured} featured order={0} onOpen={(p) => setOpenId(p.id)} />
+          <div className="project-grid">
+            {rest.map((project, i) => (
+              <ProjectCard key={project.id} project={project} featured={false} order={i} onOpen={(p) => setOpenId(p.id)} />
+            ))}
+          </div>
         </div>
 
         <div className="projects-more">
