@@ -25,8 +25,8 @@ export default function Cursor() {
 
     const dotX = gsap.quickTo(dot, "x", { duration: 0.08, ease: "power3" });
     const dotY = gsap.quickTo(dot, "y", { duration: 0.08, ease: "power3" });
-    const ringX = gsap.quickTo(ring, "x", { duration: 0.45, ease: "power3" });
-    const ringY = gsap.quickTo(ring, "y", { duration: 0.45, ease: "power3" });
+    const ringX = gsap.quickTo(ring, "x", { duration: 0.65, ease: "power3" });
+    const ringY = gsap.quickTo(ring, "y", { duration: 0.65, ease: "power3" });
 
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;

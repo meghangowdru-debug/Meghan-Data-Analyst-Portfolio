@@ -39,7 +39,7 @@ let tick: ((time: number) => void) | null = null;
 
 export function startSmoothScroll() {
   if (lenis || prefersReducedMotion()) return;
-  lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95, anchors: false });
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: false });
   lenis.on("scroll", ScrollTrigger.update);
   tick = (time: number) => lenis?.raf(time * 1000);
   gsap.ticker.add(tick);
