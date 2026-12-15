@@ -18,10 +18,10 @@ export default class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <main className="error-screen" role="alert">
-          <span className="eyebrow">Portfolio unavailable</span>
-          <h1 className="section-title">Something went wrong.</h1>
+          <span className="mono accent">Portfolio unavailable</span>
+          <h1>Something went wrong.</h1>
           <p>Please reload the page to try again.</p>
-          <button className="button button-primary" type="button" onClick={() => window.location.reload()}>
+          <button className="btn btn-primary" type="button" onClick={() => window.location.reload()}>
             Reload portfolio
           </button>
         </main>
