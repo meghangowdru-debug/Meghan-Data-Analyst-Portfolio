@@ -785,20 +785,6 @@ html.has-cursor textarea {
   overflow: hidden;
   isolation: isolate;
 }
-.hero-canvas-wrap {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  will-change: transform, opacity;
-}
-.hero-canvas {
-  width: 100%;
-  height: 100%;
-}
-.hero-canvas--fallback {
-  background: radial-gradient(circle at 72% 45%, rgba(255, 106, 61, 0.35), transparent 32%),
-    radial-gradient(circle at 64% 55%, rgba(124, 156, 255, 0.25), transparent 40%);
-}
 .hero-vignette {
   position: absolute;
   inset: 0;
@@ -873,11 +859,202 @@ html.has-cursor textarea {
   max-width: 700px;
   will-change: transform;
 }
-/* Empty layout slot: HeroCanvas draws the 3D object exactly inside it. */
+/* Layout slot for the animated desk scene. */
 .hero-orb {
   justify-self: center;
   width: min(100%, 46svh);
   aspect-ratio: 1;
+}
+
+/* ---------- Hero scene: developer at a desk (SVG) ---------- */
+.hero-scene {
+  --sc-desk: #2c2c34;
+  --sc-desk-leg: #3a3a44;
+  --sc-frame: #2f2f38;
+  --sc-screen: #101015;
+  --sc-chair: #34343d;
+  --sc-chair-dark: #26262d;
+  --sc-skin: #c68863;
+  --sc-skin-shade: #a8704f;
+  --sc-hair: #1e1916;
+  --sc-hoodie: var(--brand-accent);
+  --sc-hoodie-far: color-mix(in srgb, var(--brand-accent) 70%, #000);
+  --sc-pants: #3c4778;
+  --sc-shoe: #eeebe4;
+  --sc-pot: #b8664a;
+  --sc-leaf: #4fb08f;
+  --sc-mug: var(--cool);
+  --sc-glow-warm: rgba(255, 106, 61, 0.28);
+  --sc-glow-cool: rgba(124, 156, 255, 0.1);
+  --sc-beam: rgba(124, 156, 255, 0.35);
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+:root[data-theme="light"] .hero-scene {
+  --sc-desk: #d6cfc3;
+  --sc-desk-leg: #c2b9aa;
+  --sc-frame: #1f1f25;
+  --sc-chair: #2e2e36;
+  --sc-chair-dark: #232329;
+  --sc-pants: #34406e;
+  --sc-shoe: #141417;
+  --sc-glow-warm: rgba(255, 106, 61, 0.22);
+  --sc-glow-cool: rgba(74, 100, 216, 0.08);
+  --sc-beam: rgba(74, 100, 216, 0.18);
+}
+.hero-scene svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Only animated parts use their own box as transform origin; static shapes keep
+   their SVG transform attributes (e.g. rotated leaves) untouched. */
+.scene-orbit,
+.scene-line,
+.scene-hand,
+.scene-head,
+.scene-body,
+.scene-leaves,
+.scene-float,
+.scene-bar,
+.scene-steam path {
+  transform-box: fill-box;
+}
+.scene-stop-warm { stop-color: var(--sc-glow-warm); }
+.scene-stop-cool { stop-color: var(--sc-glow-cool); }
+.scene-stop-beam { stop-color: var(--sc-beam); }
+.scene-stop-none { stop-color: transparent; }
+.scene-disc { fill: var(--bg-2); }
+.scene-orbit {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-dasharray: 2 9;
+  transform-origin: center;
+  animation: scene-spin 60s linear infinite;
+}
+.scene-shadow { fill: var(--ink); opacity: 0.07; }
+.scene-desk { fill: var(--sc-desk); }
+.scene-desk-leg { fill: var(--sc-desk-leg); }
+.scene-frame { fill: var(--sc-frame); }
+.scene-screen { fill: var(--sc-screen); }
+.scene-beam { animation: scene-flicker 5s ease-in-out infinite; }
+.scene-dot { fill: #3a3a44; }
+.scene-code { fill: #5b5b66; }
+.scene-code--a { fill: #ff6a3d; }
+.scene-code--b { fill: #7c9cff; }
+.scene-code--c { fill: #e8c872; }
+.scene-line {
+  transform-origin: left center;
+  animation: scene-type 7.2s cubic-bezier(0.65, 0, 0.35, 1) infinite both;
+  animation-delay: calc(var(--i) * 0.55s);
+}
+.scene-caret {
+  fill: #eeebe4;
+  animation: scene-blink 1s steps(1) infinite;
+}
+.scene-keyboard { fill: var(--sc-frame); }
+.scene-mug { fill: var(--sc-mug); }
+.scene-mug-handle { fill: none; stroke: var(--sc-mug); stroke-width: 3; }
+.scene-steam path {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: scene-steam 3.2s ease-out infinite;
+}
+.scene-steam path:nth-child(2) { animation-delay: 1.6s; }
+.scene-chair { fill: var(--sc-chair); }
+.scene-chair-dark { fill: var(--sc-chair-dark); }
+.scene-pants { fill: var(--sc-pants); }
+.scene-shoe { fill: var(--sc-shoe); }
+.scene-hoodie { fill: var(--sc-hoodie); }
+.scene-skin { fill: var(--sc-skin); }
+.scene-ear { fill: var(--sc-skin-shade); }
+.scene-hair { fill: var(--sc-hair); }
+.scene-eye { fill: var(--sc-hair); }
+.scene-glasses { fill: none; stroke: var(--sc-hair); stroke-width: 1.6; }
+.scene-arm {
+  fill: none;
+  stroke: var(--sc-hoodie);
+  stroke-width: 13;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scene-arm--far { stroke: var(--sc-hoodie-far); }
+.scene-hand { animation: scene-typing 0.42s ease-in-out infinite alternate; }
+.scene-hand--far { animation-delay: -0.21s; }
+.scene-head {
+  transform-origin: 30% 95%;
+  animation: scene-nod 4.8s ease-in-out infinite;
+}
+.scene-body {
+  transform-origin: 30% 100%;
+  animation: scene-breathe 4.8s ease-in-out infinite;
+}
+.scene-pot { fill: var(--sc-pot); }
+.scene-leaves { fill: var(--sc-leaf); transform-origin: 50% 100%; animation: scene-sway 5s ease-in-out infinite; }
+.scene-float { animation: scene-float 6s ease-in-out infinite; animation-delay: calc(var(--f) * -2s); }
+.scene-chip { fill: var(--bg); stroke: var(--line-2); }
+.scene-chip-text {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+.scene-chip-text--accent { fill: var(--accent); }
+.scene-spark { fill: var(--accent); }
+.scene-bar {
+  fill: var(--line-2);
+  transform-origin: 50% 100%;
+  animation: scene-bar 3.6s ease-in-out infinite;
+  animation-delay: calc(var(--b) * 0.25s);
+}
+.scene-bar--hi { fill: var(--accent); }
+.hero-scene.is-paused *,
+.hero-scene.is-hidden-tab * {
+  animation-play-state: paused !important;
+}
+
+@keyframes scene-spin { to { transform: rotate(360deg); } }
+@keyframes scene-type {
+  0% { transform: scaleX(0); opacity: 1; }
+  9% { transform: scaleX(1); }
+  80% { transform: scaleX(1); opacity: 1; }
+  90%, 100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes scene-blink { 50% { opacity: 0; } }
+@keyframes scene-typing { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+@keyframes scene-nod {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes scene-breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.012); }
+}
+@keyframes scene-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes scene-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes scene-steam {
+  0% { opacity: 0; transform: translateY(6px); }
+  30% { opacity: 0.7; }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+@keyframes scene-bar {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+@keyframes scene-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.75; }
 }
 .hero-headline {
   font-size: clamp(2.2rem, 4.3vw, 4.4rem);
@@ -2935,5 +3112,9 @@ html.has-cursor textarea {
   .marquee-track {
     animation: none !important;
     flex-wrap: wrap;
+  }
+  /* Show the scene as a still: code fully typed, nothing moving. */
+  .hero-scene * {
+    animation: none !important;
   }
 }

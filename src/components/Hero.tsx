@@ -3,12 +3,11 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { profile } from "../data/portfolio";
 import { EASE_OUT, gsap, prefersReducedMotion, scrollToTarget } from "../lib/motion";
-import HeroCanvas from "./HeroCanvas";
+import HeroScene from "./HeroScene";
 import { Magnetic, SplitText } from "./primitives";
 
 export default function Hero({ ready }: { ready: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const orbRef = useRef<HTMLDivElement>(null);
 
   // Mouse parallax on layered content + scroll-out choreography.
   useEffect(() => {
@@ -35,7 +34,7 @@ export default function Hero({ ready }: { ready: boolean }) {
       const scrollOut = { trigger: section, start: "top top", end: "bottom top", scrub: true };
       gsap.to(".hero-content", { yPercent: -18, opacity: 0, ease: "none", scrollTrigger: scrollOut });
       gsap.to(".hero-name", { yPercent: 30, ease: "none", scrollTrigger: scrollOut });
-      gsap.to(".hero-canvas-wrap", { scale: 1.15, opacity: 0.25, ease: "none", scrollTrigger: scrollOut });
+      gsap.to(".hero-scene", { yPercent: -8, scale: 0.94, ease: "none", scrollTrigger: scrollOut });
     }, section);
 
     return () => {
@@ -48,9 +47,6 @@ export default function Hero({ ready }: { ready: boolean }) {
 
   return (
     <section ref={sectionRef} className="hero" id="home" aria-labelledby="hero-title">
-      <div className="hero-canvas-wrap">
-        <HeroCanvas anchorRef={orbRef} ready={ready} />
-      </div>
       <div className="hero-vignette" aria-hidden="true" />
 
       {ready && (
@@ -133,8 +129,14 @@ export default function Hero({ ready }: { ready: boolean }) {
                 </Magnetic>
               </motion.div>
             </div>
-            {/* Reserved space: the WebGL object is drawn exactly inside this box. */}
-            <div className="hero-orb" ref={orbRef} aria-hidden="true" />
+            <motion.div
+              className="hero-orb"
+              initial={{ opacity: 0, scale: 0.92, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 1.3, ease: EASE_OUT, delay: base + 0.45 }}
+            >
+              <HeroScene />
+            </motion.div>
             </div>
           </div>
 

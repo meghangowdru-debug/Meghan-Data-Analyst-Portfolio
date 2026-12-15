@@ -3,7 +3,7 @@
 A motion-driven portfolio built with React 19, TypeScript and Vite.
 
 - **Motion:** [Motion](https://motion.dev) for enter/exit and in-view reveals, GSAP + ScrollTrigger for scroll-scrubbed effects, [Lenis](https://lenis.darkroom.engineering) for smooth scrolling.
-- **3D:** the hero object is a single raymarched WebGL fragment shader (`src/components/HeroCanvas.tsx`) — no 3D library. It pauses off-screen and renders one still frame for reduced-motion users.
+- **Hero scene:** an animated SVG of a developer at a desk (`src/components/HeroScene.tsx`), themed with CSS variables. Animations pause off-screen and are switched off for reduced-motion users.
 - **Icons:** `lucide-react` and `simple-icons` (tree-shaken, only the icons used are bundled).
 - **Accessibility:** respects `prefers-reduced-motion` (no loader, smooth scroll, cursor or movement), keyboard-navigable tabs, focus-trapped dialogs, skip link.
 
