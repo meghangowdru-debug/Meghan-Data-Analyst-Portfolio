@@ -65,7 +65,7 @@ export default function Footer() {
 
         <div className="footer-bottom mono">
           <span>© 2026 {profile.name}</span>
-          <span>Designed &amp; built with React, Motion &amp; WebGL</span>
+          <span>Designed &amp; built with React, Motion &amp; GSAP</span>
         </div>
       </div>
     </footer>
