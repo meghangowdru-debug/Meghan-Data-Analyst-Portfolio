@@ -1,40 +1,93 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Meghan Gowda B Y | Data Analyst Portfolio" />
-    <meta name="theme-color" content="#0B1220" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Meghan Gowda B Y | Data Analyst Portfolio" />
-    <meta property="og:description" content="Data Analyst portfolio featuring SQL, Python, Power BI, Excel, analytics projects and experience." />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Meghan Gowda B Y | Data Analyst Portfolio" />
-    <meta name="twitter:description" content="Data Analyst portfolio featuring SQL, Python, Power BI, Excel, analytics projects and experience." />
-    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Meghan Gowda B Y — Full-Stack, AI &amp; App Developer</title>
+    <meta
+      name="description"
+      content="Meghan Gowda B Y is a Bengaluru-based Full-Stack, AI and App Developer building Android apps, Generative AI features and data products."
+    />
+    <meta name="author" content="Meghan Gowda B Y" />
+    <meta name="theme-color" content="#08080A" />
+    <meta name="color-scheme" content="dark light" />
     <script>
-      (() => {
-        let theme;
-        try { theme = localStorage.getItem("portfolio-theme"); } catch {}
-        if (theme !== "light" && theme !== "dark") {
-          theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      // Apply the saved (or system) theme before first paint to avoid a flash.
+      (function () {
+        var KEY = 'portfolio-theme';
+        var COLORS = { dark: '#08080A', light: '#F4F2EE' };
+        var root = document.documentElement;
+        function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+        function set(theme) {
+          root.setAttribute('data-theme', theme);
+          root.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', COLORS[theme]);
         }
-        document.documentElement.dataset.theme = theme;
+        var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+        var saved = stored();
+        set(saved === 'light' || saved === 'dark' ? saved : mq && mq.matches ? 'light' : 'dark');
+        // Follow the OS setting until the visitor picks a theme themselves.
+        if (mq && mq.addEventListener) {
+          mq.addEventListener('change', function (e) { if (!stored()) set(e.matches ? 'light' : 'dark'); });
+        }
       })();
     </script>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Meghan Gowda B Y — Full-Stack, AI & App Developer" />
+    <meta
+      property="og:description"
+      content="Android apps, Generative AI features and data products — selected work, experience and contact."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Meghan Gowda B Y — Full-Stack, AI & App Developer" />
+    <meta
+      name="twitter:description"
+      content="Android apps, Generative AI features and data products — selected work, experience and contact."
+    />
+
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&family=Instrument+Serif:ital@0;1&display=swap"
     />
-    <title>Meghan Gowda B Y | Data Analyst Portfolio</title>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Meghan Gowda B Y",
+        "jobTitle": "Full-Stack Developer, AI Developer, App Developer",
+        "address": { "@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN" },
+        "alumniOf": "Cambridge Institute of Technology",
+        "email": "mailto:meghangowdru@gmail.com",
+        "sameAs": [
+          "https://github.com/meghangowdru-debug",
+          "https://www.linkedin.com/in/meghan-22ec095/",
+          "https://leetcode.com/u/4dVSNovab5/"
+        ]
+      }
+    </script>
+
+    <style>
+      /* Shown until the app mounts — matches the loader so there is no flash. */
+      html { background: #08080a; }
+      html[data-theme="light"] { background: #f4f2ee; }
+      .boot { position: fixed; inset: 0; background: #0e0e12; }
+      html[data-theme="light"] .boot { background: #ebe8e2; }
+    </style>
   </head>
   <body>
-    <div id="root">
-      <div class="boot-screen" role="status" aria-live="polite">Loading portfolio…</div>
-    </div>
-    <noscript>This portfolio needs JavaScript enabled to display its interactive features.</noscript>
+    <div id="root"><div class="boot" role="status" aria-label="Loading portfolio"></div></div>
+    <noscript>
+      <p style="font-family: system-ui, sans-serif; color: #eeebe4; padding: 24px">
+        Meghan Gowda B Y — Full-Stack, AI &amp; App Developer. This portfolio needs JavaScript for its interactive features.
+        Email: meghangowdru@gmail.com · GitHub: github.com/meghangowdru-debug
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
