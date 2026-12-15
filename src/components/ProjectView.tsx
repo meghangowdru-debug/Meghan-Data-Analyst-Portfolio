@@ -237,7 +237,7 @@ export default function ProjectView({
                 </motion.aside>
               </div>
 
-              <button type="button" className="pv-next" onClick={onNext} data-cursor="Next">
+              <button type="button" className="pv-next" onClick={onNext}>
                 <span className="mono">Next project</span>
                 <span className="pv-next-title">
                   {next.title} <ArrowRight aria-hidden="true" />

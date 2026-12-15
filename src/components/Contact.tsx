@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Check, Copy, Download, Phone, Send } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Download, Paperclip, Phone, Send } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { asset, profile } from "../data/portfolio";
 import { EASE_OUT } from "../lib/motion";
 import { GithubIcon, LeetcodeIcon, LinkedinIcon } from "./Icons";
-import { Magnetic, Reveal, SplitText } from "./primitives";
+import AppWindow from "./AppWindow";
+import { Reveal, SplitText } from "./primitives";
 
 type Field = "name" | "email" | "message";
 type Errors = Partial<Record<Field, string>>;
@@ -51,13 +52,13 @@ function ContactForm() {
     setStatus("opened");
   };
 
-  const field = (name: Field, label: string, type: "text" | "email" | "textarea", autoComplete?: string) => {
+  const field = (name: Field, label: string, type: "text" | "email" | "textarea", placeholder: string, autoComplete?: string) => {
     const error = touched[name] ? errors[name] : undefined;
     const common = {
       id: `contact-${name}`,
       name,
       value: values[name],
-      placeholder: " ",
+      placeholder,
       autoComplete,
       "aria-invalid": Boolean(error),
       "aria-describedby": error ? `contact-${name}-error` : undefined,
@@ -66,68 +67,91 @@ function ContactForm() {
         setErrors(validate(values));
       },
     };
-    return (
-      <div className={`field${error ? " has-error" : ""}`}>
-        <div className="field-control">
-        {type === "textarea" ? (
-          <textarea {...common} rows={4} onChange={(e) => update(name, e.target.value)} />
-        ) : (
-          <input {...common} type={type} onChange={(e) => update(name, e.target.value)} />
+    const errorNode = (
+      <AnimatePresence>
+        {error && (
+          <motion.span
+            className="field-error"
+            id={`contact-${name}-error`}
+            role="alert"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.25 }}
+          >
+            {error}
+          </motion.span>
         )}
-        <label htmlFor={`contact-${name}`}>{label}</label>
-        <span className="field-line" aria-hidden="true" />
+      </AnimatePresence>
+    );
+    if (type === "textarea") {
+      return (
+        <div className={`mail-body${error ? " has-error" : ""}`}>
+          <label className="sr-only" htmlFor={`contact-${name}`}>
+            {label}
+          </label>
+          <textarea {...common} rows={7} onChange={(e) => update(name, e.target.value)} />
+          {errorNode}
         </div>
-        <AnimatePresence>
-          {error && (
-            <motion.span
-              className="field-error"
-              id={`contact-${name}-error`}
-              role="alert"
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.25 }}
-            >
-              {error}
-            </motion.span>
-          )}
-        </AnimatePresence>
+      );
+    }
+    return (
+      <div className={`mail-row${error ? " has-error" : ""}`}>
+        <label className="mail-label" htmlFor={`contact-${name}`}>
+          {label}
+        </label>
+        <div className="mail-field">
+          <input {...common} type={type} onChange={(e) => update(name, e.target.value)} />
+          {errorNode}
+        </div>
       </div>
     );
   };
 
+  const subjectName = values.name.trim();
+
   return (
-    <form className="contact-form" onSubmit={submit} noValidate aria-describedby="contact-form-note">
-      {field("name", "Your name", "text", "name")}
-      {field("email", "Your email", "email", "email")}
-      {field("message", "What would you like to talk about?", "textarea")}
-      <div className="contact-form-foot">
-        <p className="mono" id="contact-form-note">
-          Opens a pre-filled draft in your email app.
-        </p>
-        <Magnetic>
-          <button className="btn btn-primary" type="submit">
-            <span className="btn-label" data-text="Compose email">Compose email</span>
-            <Send aria-hidden="true" />
+    <AppWindow kind="mail" title="New Message" className="mail">
+      <form className="mail-form" onSubmit={submit} noValidate aria-describedby="contact-form-note">
+        <div className="mail-toolbar">
+          <button className="mail-send" type="submit">
+            <Send aria-hidden="true" /> Send
           </button>
-        </Magnetic>
-      </div>
-      <div className="form-status" aria-live="polite">
-        <AnimatePresence>
-          {status === "opened" && (
-            <motion.p
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.35, ease: EASE_OUT }}
-            >
-              <Check aria-hidden="true" /> Your email app should now be open with the message ready to send. If nothing opened,
-              write to {profile.email}.
-            </motion.p>
-          )}
-        </AnimatePresence>
-      </div>
-    </form>
+          <span className="mail-toolbar-icons" aria-hidden="true">
+            <Paperclip />
+          </span>
+          <p className="mail-note mono" id="contact-form-note">
+            Opens a pre-filled draft in your email app
+          </p>
+        </div>
+        <div className="mail-row mail-row--static">
+          <span className="mail-label">To:</span>
+          <span className="mail-chip">{profile.email}</span>
+        </div>
+        {field("name", "Name:", "text", "Your name", "name")}
+        {field("email", "Email:", "email", "you@example.com", "email")}
+        <div className="mail-row mail-row--static">
+          <span className="mail-label">Subject:</span>
+          <span className="mail-subject">Portfolio enquiry{subjectName ? ` from ${subjectName}` : ""}</span>
+        </div>
+        {field("message", "Message", "textarea", "Hi Meghan, I'd like to talk about…")}
+        <div className="form-status" aria-live="polite">
+          <AnimatePresence>
+            {status === "opened" && (
+              <motion.p
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.35, ease: EASE_OUT }}
+              >
+                <Check aria-hidden="true" /> Your email app should now be open with the message ready to send. If nothing
+                opened, write to {profile.email}.
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
+      </form>
+    </AppWindow>
   );
 }
 
@@ -158,7 +182,7 @@ function CopyEmail() {
   };
 
   return (
-    <button type="button" className="copy-email" onClick={copy} data-cursor={copied ? "Copied" : "Copy"}>
+    <button type="button" className="copy-email" onClick={copy}>
       <span className="copy-email-address">{profile.email}</span>
       <span className="copy-email-state mono" aria-live="polite">
         {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
@@ -202,6 +226,16 @@ export default function Contact() {
 
         <div className="contact-grid">
           <Reveal className="contact-info">
+            <AppWindow title="Contacts — Meghan Gowda" className="contact-card">
+            <div className="contact-card-head">
+              <span className="contact-avatar" aria-hidden="true">
+                MG
+              </span>
+              <span>
+                <strong>{profile.name}</strong>
+                <span className="mono">{profile.roles.join(" · ")}</span>
+              </span>
+            </div>
             <p className="contact-lead">
               I’m open to developer roles and collaborations across app, full-stack and AI work. The quickest way to reach me is
               email — I read everything.
@@ -233,6 +267,7 @@ export default function Contact() {
                 </a>
               </li>
             </ul>
+            </AppWindow>
           </Reveal>
           <Reveal delay={0.12}>
             <ContactForm />

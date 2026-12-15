@@ -41,7 +41,7 @@ export default function Footer() {
             <span>{profile.location}</span>
             <LocalTime />
           </div>
-          <button type="button" className="footer-top-btn" onClick={() => scrollToTarget("#home")} data-cursor="Top">
+          <button type="button" className="footer-top-btn" onClick={() => scrollToTarget("#home")}>
             <ArrowUp aria-hidden="true" />
             <span className="sr-only">Back to top</span>
           </button>
