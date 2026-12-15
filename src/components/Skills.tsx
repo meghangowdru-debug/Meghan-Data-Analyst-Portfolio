@@ -1,40 +1,40 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { ChevronDown, FileCode2, GitBranch, X } from "lucide-react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { skillGroups, type Skill } from "../data/portfolio";
 import { EASE_OUT } from "../lib/motion";
-import { SkillIcon, skillColor } from "./Icons";
-import { SectionHeader } from "./primitives";
+import AppWindow from "./AppWindow";
+import { SkillIcon } from "./Icons";
+import { Reveal, SectionHeader } from "./primitives";
 
-function nodePosition(index: number, total: number) {
-  const angle = -Math.PI / 2 + (index / total) * Math.PI * 2;
-  const radius = 39;
-  return { x: 50 + Math.cos(angle) * radius, y: 50 + Math.sin(angle) * radius };
-}
+const fileName = (id: string) => `${id}.ts`;
+const constName = (id: string) => `${id}Skills`;
 
 export default function Skills() {
   const [groupIndex, setGroupIndex] = useState(0);
-  const [focused, setFocused] = useState<Skill | null>(null);
+  const [hovered, setHovered] = useState<{ skill: Skill; line: number } | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const group = skillGroups[groupIndex];
 
-  const selectGroup = (index: number) => {
+  const select = (index: number) => {
     setGroupIndex(index);
-    setFocused(null);
+    setHovered(null);
   };
 
   const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const keys: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+    const keys: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
     let next: number | null = null;
     if (event.key in keys) next = (groupIndex + keys[event.key] + skillGroups.length) % skillGroups.length;
     if (event.key === "Home") next = 0;
     if (event.key === "End") next = skillGroups.length - 1;
     if (next === null) return;
     event.preventDefault();
-    selectGroup(next);
+    select(next);
     tabRefs.current[next]?.focus();
   };
 
   const allSkills = Array.from(new Set(skillGroups.flatMap((g) => g.skills.map((s) => s.name))));
+  const lineCount = group.skills.length + 3;
 
   return (
     <section className="section skills" id="skills" aria-labelledby="skills-title">
@@ -45,139 +45,128 @@ export default function Skills() {
           title="A toolkit that spans the stack."
           titleId="skills-title"
           emphasis={["spans"]}
-          intro="Hover or focus any technology to see where I’ve actually used it."
+          intro="Each file lists the technologies I use and exactly where I’ve used them."
         />
 
-        <div className="skills-layout">
-          <div className="skills-tabs" role="tablist" aria-label="Skill categories" aria-orientation="vertical">
-            {skillGroups.map((g, i) => (
-              <button
-                key={g.id}
-                ref={(el) => {
-                  tabRefs.current[i] = el;
-                }}
-                id={`skill-tab-${g.id}`}
-                className={`skills-tab${i === groupIndex ? " is-active" : ""}`}
-                role="tab"
-                type="button"
-                aria-selected={i === groupIndex}
-                aria-controls="skill-panel"
-                tabIndex={i === groupIndex ? 0 : -1}
-                onClick={() => selectGroup(i)}
-                onKeyDown={onTabKey}
-              >
-                <span className="mono">0{i + 1}</span>
-                <span className="skills-tab-title">{g.title}</span>
-                <span className="skills-tab-count mono">{g.skills.length}</span>
-                {i === groupIndex && (
-                  <motion.span className="skills-tab-bar" layoutId="skills-tab-bar" transition={{ type: "spring", stiffness: 380, damping: 34 }} />
-                )}
-              </button>
-            ))}
-          </div>
+        <Reveal>
+          <AppWindow kind="editor" title={`${fileName(group.id)} — portfolio`}>
+            <div className="editor">
+              <aside className="editor-explorer" aria-hidden="true">
+                <p className="editor-explorer-head mono">Explorer</p>
+                <p className="editor-folder">
+                  <ChevronDown /> skills
+                </p>
+                <ul>
+                  {skillGroups.map((g, i) => (
+                    <li key={g.id}>
+                      <button type="button" tabIndex={-1} className={i === groupIndex ? "is-active" : undefined} onClick={() => select(i)}>
+                        <FileCode2 /> {fileName(g.id)}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
 
-          <div
-            className="skills-stage"
-            id="skill-panel"
-            role="tabpanel"
-            aria-labelledby={`skill-tab-${group.id}`}
-          >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={group.id}
-                className="skills-orbit"
-                initial={{ opacity: 0, scale: 0.94, rotate: -6 }}
-                animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                exit={{ opacity: 0, scale: 1.04, rotate: 4 }}
-                transition={{ duration: 0.6, ease: EASE_OUT }}
-              >
-                <svg className="skills-lines" viewBox="0 0 100 100" aria-hidden="true">
-                  <circle cx="50" cy="50" r="39" className="skills-ring" />
-                  <circle cx="50" cy="50" r="22" className="skills-ring skills-ring--inner" />
-                  {group.skills.map((skill, i) => {
-                    const { x, y } = nodePosition(i, group.skills.length);
-                    return (
-                      <motion.line
-                        key={skill.name}
-                        x1="50"
-                        y1="50"
-                        x2={x}
-                        y2={y}
-                        className={focused?.name === skill.name ? "is-lit" : undefined}
-                        initial={{ pathLength: 0 }}
-                        animate={{ pathLength: 1 }}
-                        transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.1 + i * 0.05 }}
-                      />
-                    );
-                  })}
-                </svg>
-
-                <div className="skills-core" aria-hidden="true">
-                  <span className="mono">{String(group.skills.length).padStart(2, "0")}</span>
-                  <span>{group.title}</span>
+              <div className="editor-main">
+                <div className="editor-tabs" role="tablist" aria-label="Skill categories">
+                  {skillGroups.map((g, i) => (
+                    <button
+                      key={g.id}
+                      ref={(el) => {
+                        tabRefs.current[i] = el;
+                      }}
+                      id={`skill-tab-${g.id}`}
+                      className={`editor-tab${i === groupIndex ? " is-active" : ""}`}
+                      role="tab"
+                      type="button"
+                      aria-selected={i === groupIndex}
+                      aria-controls="skill-panel"
+                      tabIndex={i === groupIndex ? 0 : -1}
+                      onClick={() => select(i)}
+                      onKeyDown={onTabKey}
+                    >
+                      <FileCode2 aria-hidden="true" />
+                      <span>{fileName(g.id)}</span>
+                      <span className="sr-only"> — {g.title}</span>
+                      <X className="editor-tab-close" aria-hidden="true" />
+                      {i === groupIndex && <motion.span className="editor-tab-line" layoutId="editor-tab-line" transition={{ duration: 0.45, ease: EASE_OUT }} />}
+                    </button>
+                  ))}
                 </div>
 
-                <ul className="skills-nodes">
-                  {group.skills.map((skill, i) => {
-                    const { x, y } = nodePosition(i, group.skills.length);
-                    return (
-                      <motion.li
-                        key={skill.name}
-                        style={{ "--x": `${x}%`, "--y": `${y}%`, "--glow": skillColor(skill.icon) } as CSSProperties}
-                        initial={{ opacity: 0, scale: 0.6 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.2 + i * 0.05 }}
-                      >
-                        <button
-                          type="button"
-                          className={`skill-node${focused?.name === skill.name ? " is-focused" : ""}`}
-                          aria-describedby="skill-detail"
-                          onPointerEnter={() => setFocused(skill)}
-                          onFocus={() => setFocused(skill)}
-                          onClick={() => setFocused(skill)}
+                <div className="editor-code" id="skill-panel" role="tabpanel" aria-labelledby={`skill-tab-${group.id}`}>
+                  <AnimatePresence mode="wait">
+                    <motion.ol
+                      key={group.id}
+                      className="code"
+                      initial="hidden"
+                      animate="visible"
+                      exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                      variants={{ visible: { transition: { staggerChildren: 0.04 } } }}
+                      onPointerLeave={() => setHovered(null)}
+                    >
+                      {[
+                        <span key="c" className="c-comment">
+                          {"// "}
+                          {group.title} — {group.blurb}
+                        </span>,
+                        <span key="o">
+                          <span className="c-kw">export const</span> <span className="c-var">{constName(group.id)}</span>{" "}
+                          <span className="c-op">=</span> <span className="c-punc">{"{"}</span>
+                        </span>,
+                      ].map((content, i) => (
+                        <motion.li key={i} className="code-line" variants={lineVariants}>
+                          {content}
+                        </motion.li>
+                      ))}
+
+                      {group.skills.map((skill, i) => (
+                        <motion.li
+                          key={skill.name}
+                          className={`code-line code-line--skill${hovered?.skill.name === skill.name ? " is-hover" : ""}`}
+                          variants={lineVariants}
+                          onPointerEnter={() => setHovered({ skill, line: i + 3 })}
                         >
-                          <span className="skill-node-icon">
+                          <span className="code-indent" aria-hidden="true">
+                            {"  "}
+                          </span>
+                          <span className="code-icon" aria-hidden="true">
                             <SkillIcon icon={skill.icon} />
                           </span>
-                          <span className="skill-node-name">{skill.name}</span>
-                        </button>
-                      </motion.li>
-                    );
-                  })}
-                </ul>
-              </motion.div>
-            </AnimatePresence>
+                          <span className="c-str">"{skill.name}"</span>
+                          <span className="c-punc">: [</span>
+                          {skill.usedIn.map((use, j) => (
+                            <span key={use}>
+                              <span className="c-str2">"{use}"</span>
+                              {j < skill.usedIn.length - 1 && <span className="c-punc">, </span>}
+                            </span>
+                          ))}
+                          <span className="c-punc">],</span>
+                        </motion.li>
+                      ))}
 
-            <div className="skill-detail" id="skill-detail" aria-live="polite">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={focused?.name ?? group.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3, ease: EASE_OUT }}
-                >
-                  {focused ? (
-                    <>
-                      <span className="mono">Used in</span>
-                      <strong>{focused.name}</strong>
-                      <ul>
-                        {focused.usedIn.map((use) => (
-                          <li key={use}>{use}</li>
-                        ))}
-                      </ul>
-                    </>
-                  ) : (
-                    <>
-                      <span className="mono">{group.title}</span>
-                      <p>{group.blurb}</p>
-                    </>
-                  )}
-                </motion.div>
-              </AnimatePresence>
+                      <motion.li className="code-line" variants={lineVariants}>
+                        <span className="c-punc">{"}"}</span> <span className="c-kw">as const</span>
+                        <span className="c-punc">;</span>
+                        <span className="code-caret" aria-hidden="true" />
+                      </motion.li>
+                    </motion.ol>
+                  </AnimatePresence>
+                </div>
+
+                <div className="editor-status mono" aria-hidden="true">
+                  <span>
+                    <GitBranch /> main
+                  </span>
+                  <span>{hovered ? `${hovered.skill.name} · used in ${hovered.skill.usedIn.length}` : `${group.skills.length} skills`}</span>
+                  <span className="editor-status-right">
+                    Ln {hovered?.line ?? lineCount}, Col 1 · TypeScript
+                  </span>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          </AppWindow>
+        </Reveal>
       </div>
 
       <div className="marquee" aria-hidden="true">
@@ -197,3 +186,8 @@ export default function Skills() {
     </section>
   );
 }
+
+const lineVariants = {
+  hidden: { opacity: 0, x: -8 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.35, ease: EASE_OUT } },
+};

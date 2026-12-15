@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Lock, RotateCw } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 import { profile, projects, type Project } from "../data/portfolio";
 import { EASE_OUT } from "../lib/motion";
@@ -41,10 +41,28 @@ function ProjectCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       transition={{ duration: 1.2, ease: EASE_OUT, delay: featured ? 0 : (order % 2) * 0.12 }}
-      data-cursor="View"
+     
     >
-      <div className="project-media">
-        <ProjectVisual project={project} eager={featured} />
+      <div className="browser">
+        <div className="browser-bar" aria-hidden="true">
+          <span className="window-lights">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="browser-nav">
+            <ArrowLeft />
+            <ArrowRight />
+            <RotateCw />
+          </span>
+          <span className="browser-url mono">
+            <Lock />
+            {project.github.replace(/^https?:\/\//, "")}
+          </span>
+        </div>
+        <div className="project-media">
+          <ProjectVisual project={project} eager={featured} />
+        </div>
       </div>
 
       <div className="project-body">
@@ -84,7 +102,7 @@ function ProjectCard({
             href={project.github}
             target="_blank"
             rel="noopener noreferrer"
-            data-cursor="GitHub"
+           
             aria-label={`${project.title} source on GitHub (opens in a new tab)`}
           >
             <GithubIcon /> Source <ArrowUpRight aria-hidden="true" />

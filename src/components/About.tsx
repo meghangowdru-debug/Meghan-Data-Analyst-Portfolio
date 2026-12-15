@@ -1,98 +1,136 @@
-import { motion } from "motion/react";
-import { ArrowUpRight, Award, BookOpen, GraduationCap, Trophy } from "lucide-react";
-import { useEffect, useRef } from "react";
-import {
-  aboutParagraphs,
-  aboutStatement,
-  aboutStats,
-  asset,
-  education,
-  profile,
-  recognition,
-} from "../data/portfolio";
-import { EASE_OUT, gsap, prefersReducedMotion } from "../lib/motion";
+import { useInView } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { aboutParagraphs, aboutStatement, aboutStats, asset, education, profile, recognition } from "../data/portfolio";
+import { prefersReducedMotion } from "../lib/motion";
+import AppWindow from "./AppWindow";
 import { Counter, Reveal, SectionHeader } from "./primitives";
 
-/** Statement whose words brighten one by one as it scrolls through view. */
-function ScrubStatement({ text }: { text: string }) {
-  const ref = useRef<HTMLParagraphElement>(null);
+type Entry = { kind: "cmd"; text: string } | { kind: "out"; id: string; node: ReactNode };
 
-  useEffect(() => {
-    const element = ref.current;
-    if (!element || prefersReducedMotion()) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        element.querySelectorAll(".scrub-word"),
-        { opacity: 0.14 },
-        {
-          opacity: 1,
-          stagger: 0.08,
-          ease: "none",
-          scrollTrigger: { trigger: element, start: "top 82%", end: "bottom 45%", scrub: 0.6 },
-        },
-      );
-    }, element);
-    return () => ctx.revert();
-  }, []);
+const entries: Entry[] = [
+  { kind: "cmd", text: "whoami" },
+  {
+    kind: "out",
+    id: "who",
+    node: (
+      <p>
+        <span className="t-strong">{profile.name}</span>
+        <span className="t-dim"> — </span>
+        {profile.roles.join(" · ")}
+        <span className="t-dim"> · {profile.location}</span>
+      </p>
+    ),
+  },
+  { kind: "cmd", text: "cat about.md" },
+  { kind: "out", id: "statement", node: <p className="t-head"># {aboutStatement}</p> },
+  ...aboutParagraphs.map((paragraph, i): Entry => ({ kind: "out", id: `p${i}`, node: <p>{paragraph}</p> })),
+  { kind: "cmd", text: "ls education/" },
+  ...education.map(
+    (item): Entry => ({
+      kind: "out",
+      id: item.title,
+      node: (
+        <p className="t-row">
+          <span className="t-dir">{item.title}</span>
+          <span className="t-dim">{item.place}</span>
+          <span className="t-num">{item.period}</span>
+          <span className="t-accent">{item.note}</span>
+        </p>
+      ),
+    }),
+  ),
+  { kind: "cmd", text: "ls recognition/" },
+  ...recognition.map(
+    (item): Entry => ({
+      kind: "out",
+      id: item.title,
+      node: (
+        <p className="t-row">
+          <span className={`t-tag t-tag--${item.kind.toLowerCase()}`}>[{item.kind}]</span>
+          {item.href ? (
+            <a className="t-link" href={item.href} target="_blank" rel="noopener noreferrer">
+              {item.title} <ArrowUpRight aria-hidden="true" />
+              <span className="sr-only">(opens IEEE Xplore in a new tab)</span>
+            </a>
+          ) : (
+            <span className="t-file">{item.title}</span>
+          )}
+          <span className="t-dim">{item.detail}</span>
+        </p>
+      ),
+    }),
+  ),
+];
 
+function Prompt({ children, caret }: { children?: ReactNode; caret?: boolean }) {
   return (
-    <p ref={ref} className="about-statement">
-      {text.split(" ").map((word, i) => (
-        <span className="scrub-word" key={i}>
-          {word}{" "}
-        </span>
-      ))}
+    <p className="t-prompt">
+      <span className="t-user">meghan@portfolio</span> <span className="t-path">~</span> <span className="t-sym">%</span>{" "}
+      <span className="t-cmd">{children}</span>
+      {caret && <span className="t-caret" aria-hidden="true" />}
     </p>
   );
 }
 
-function Portrait() {
-  const ref = useRef<HTMLDivElement>(null);
+/** A terminal that types its commands and prints their output once in view. */
+function Terminal() {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(bodyRef, { once: true, margin: "0px 0px -20% 0px" });
+  const [shown, setShown] = useState(() => (prefersReducedMotion() ? entries.length : 0));
+  const [chars, setChars] = useState(0);
+  const done = shown >= entries.length;
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element || prefersReducedMotion()) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "img",
-        { yPercent: -8, scale: 1.18 },
-        {
-          yPercent: 8,
-          scale: 1.08,
-          ease: "none",
-          scrollTrigger: { trigger: element, start: "top bottom", end: "bottom top", scrub: true },
-        },
-      );
-    }, element);
-    return () => ctx.revert();
-  }, []);
+    if (!inView || done) return;
+    const entry = entries[shown];
+    let delay: number;
+    let next: () => void;
+    if (entry.kind === "cmd") {
+      if (chars < entry.text.length) {
+        delay = chars === 0 ? 420 : 45 + Math.random() * 40;
+        next = () => setChars((c) => c + 1);
+      } else {
+        delay = 320;
+        next = () => {
+          setShown((s) => s + 1);
+          setChars(0);
+        };
+      }
+    } else {
+      delay = 110;
+      next = () => setShown((s) => s + 1);
+    }
+    const timer = window.setTimeout(next, delay);
+    return () => window.clearTimeout(timer);
+  }, [inView, shown, chars, done]);
+
+  const finish = () => setShown(entries.length);
+  const current = !done ? entries[shown] : null;
 
   return (
-    <motion.figure
-      ref={ref}
-      className="portrait"
-      initial={{ clipPath: "inset(100% 0 0 0)" }}
-      whileInView={{ clipPath: "inset(0% 0 0 0)" }}
-      viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-      transition={{ duration: 1.4, ease: EASE_OUT }}
+    <AppWindow
+      kind="terminal"
+      title="meghan — zsh — 80×24"
+      className="terminal"
+      extra={
+        !done && (
+          <button type="button" className="window-skip mono" onClick={finish}>
+            Skip ▸
+          </button>
+        )
+      }
     >
-      <img
-        src={asset(profile.portrait)}
-        alt={`Portrait of ${profile.name}`}
-        width={480}
-        height={640}
-        loading="lazy"
-        decoding="async"
-      />
-      <figcaption className="mono">
-        <span>{profile.name}</span>
-        <span>{profile.location}</span>
-      </figcaption>
-    </motion.figure>
+      <div ref={bodyRef} className="terminal-body" onClick={finish} onFocusCapture={finish}>
+        {entries.slice(0, shown).map((entry, i) =>
+          entry.kind === "cmd" ? <Prompt key={`c${i}`}>{entry.text}</Prompt> : <div key={entry.id} className="t-out">{entry.node}</div>,
+        )}
+        {current?.kind === "cmd" && <Prompt caret>{current.text.slice(0, chars)}</Prompt>}
+        {done && <Prompt caret />}
+      </div>
+    </AppWindow>
   );
 }
-
-const recognitionIcon = { Certification: Award, Publication: BookOpen, Hackathon: Trophy } as const;
 
 export default function About() {
   return (
@@ -106,98 +144,45 @@ export default function About() {
           emphasis={["practical"]}
         />
 
-        <ScrubStatement text={aboutStatement} />
+        <div className="about-desk">
+          <Reveal className="about-terminal">
+            <Terminal />
+          </Reveal>
 
-        <div className="about-grid">
-          <Portrait />
-          <div className="about-body">
-            {aboutParagraphs.map((paragraph, i) => (
-              <Reveal as="p" key={i} delay={i * 0.08}>
-                {paragraph}
-              </Reveal>
-            ))}
+          <div className="about-side">
+            <Reveal delay={0.1}>
+              <AppWindow title="portrait.jpg — Preview" className="preview">
+                <figure className="preview-figure">
+                  <img
+                    src={asset(profile.portrait)}
+                    alt={`Portrait of ${profile.name}`}
+                    width={480}
+                    height={640}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption className="mono">
+                    <span>{profile.name}</span>
+                    <span>{profile.location}</span>
+                  </figcaption>
+                </figure>
+              </AppWindow>
+            </Reveal>
 
-            <dl className="stats">
-              {aboutStats.map((stat, i) => (
-                <Reveal className="stat" key={stat.label} delay={0.1 + i * 0.08}>
-                  <dt className="sr-only">{stat.label}</dt>
-                  <dd>
-                    <strong>
-                      <Counter value={stat.value} suffix={stat.suffix} />
-                    </strong>
-                    <span aria-hidden="true">{stat.label}</span>
-                  </dd>
-                </Reveal>
-              ))}
-            </dl>
-          </div>
-        </div>
-
-        <div className="about-lists">
-          <div>
-            <h3 className="list-title mono">
-              <GraduationCap aria-hidden="true" /> Education
-            </h3>
-            <ul className="index-list">
-              {education.map((item, i) => (
-                <Reveal as="li" key={item.title} delay={i * 0.08}>
-                  <div className="index-row">
-                    <span className="index-row-main">
-                      <strong>{item.title}</strong>
-                      <span>{item.place}</span>
-                    </span>
-                    <span className="index-row-side mono">
-                      <span>{item.period}</span>
-                      <span className="accent">{item.note}</span>
-                    </span>
-                  </div>
-                </Reveal>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="list-title mono">
-              <Award aria-hidden="true" /> Recognition
-            </h3>
-            <ul className="index-list">
-              {recognition.map((item, i) => {
-                const Icon = recognitionIcon[item.kind];
-                const inner = (
-                  <>
-                    <span className="index-row-icon">
-                      <Icon aria-hidden="true" />
-                    </span>
-                    <span className="index-row-main">
-                      <strong>{item.title}</strong>
-                      <span>{item.detail}</span>
-                    </span>
-                    <span className="index-row-side mono">
-                      {item.kind}
-                      {item.href && <ArrowUpRight aria-hidden="true" />}
-                    </span>
-                  </>
-                );
-                return (
-                  <Reveal as="li" key={item.title} delay={i * 0.06}>
-                    {item.href ? (
-                      <a
-                        className="index-row is-link"
-                        href={item.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-cursor="Read"
-                      >
-                        {inner}
-                        <span className="sr-only">(opens IEEE Xplore in a new tab)</span>
-                      </a>
-                    ) : (
-                      <div className="index-row">{inner}</div>
-                    )}
-                  </Reveal>
-                );
-              })}
-            </ul>
+            <Reveal delay={0.18}>
+              <AppWindow title="Activity — highlights" className="activity">
+                <dl className="activity-list">
+                  {aboutStats.map((stat) => (
+                    <div className="activity-row" key={stat.label}>
+                      <dt>{stat.label}</dt>
+                      <dd>
+                        <Counter value={stat.value} suffix={stat.suffix} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </AppWindow>
+            </Reveal>
           </div>
         </div>
       </div>
