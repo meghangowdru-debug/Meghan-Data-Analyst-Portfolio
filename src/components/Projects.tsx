@@ -72,12 +72,6 @@ function ProjectCard({
           ))}
         </dl>
 
-        <ul className="tags" aria-label="Technology stack">
-          {project.stack.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-
         <div className="project-actions">
           <span className="project-more" aria-hidden="true">
             View case study <ArrowRight />

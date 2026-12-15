@@ -268,21 +268,6 @@ export default function Skills() {
               </AnimatePresence>
             </div>
 
-            <div className="skills-groups">
-              {skillGroups.map((group) => (
-                <button
-                  type="button"
-                  className={`glass skills-group${filter === group.id ? " is-active" : ""}`}
-                  key={group.id}
-                  aria-pressed={filter === group.id}
-                  onClick={() => setFilter(filter === group.id ? "all" : group.id)}
-                >
-                  <span className="skills-group-title">{group.title}</span>
-                  <span className="skills-group-blurb">{group.blurb}</span>
-                  <span className="skills-group-count mono">{group.skills.length} skills</span>
-                </button>
-              ))}
-            </div>
           </Reveal>
         </div>
       </div>

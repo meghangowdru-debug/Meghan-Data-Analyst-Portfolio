@@ -23,11 +23,8 @@ export default function About() {
                 <Sparkles aria-hidden="true" /> In short
               </p>
               <p className="tile-statement depth-2">{aboutStatement}</p>
-              <div className="tile-paragraphs depth-1">
-                {aboutParagraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
+              {/* Roles and employers are covered in Experience; keep the story tile to the essentials. */}
+              <p className="tile-paragraph depth-1">{aboutParagraphs[aboutParagraphs.length - 1]}</p>
             </Tilt>
           </Reveal>
 

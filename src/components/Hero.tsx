@@ -28,45 +28,23 @@ class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode
   }
 }
 
-const floatingChips = [
-  { label: "Kotlin · Android", className: "chip-a", depth: 0.5 },
-  { label: "React · TypeScript", className: "chip-b", depth: 0.8 },
-  { label: "Generative AI", className: "chip-c", depth: 0.65 },
-];
-
 export default function Hero({ ready }: { ready: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
   const webgl = useMemo(() => hasWebGL(), []);
 
-  // Mouse parallax on layered content + scroll-out choreography.
+  // Scroll-out choreography.
   useEffect(() => {
     const section = sectionRef.current;
     if (!section || !ready || prefersReducedMotion()) return;
 
-    const layers = Array.from(section.querySelectorAll<HTMLElement>("[data-depth]")).map((el) => ({
-      depth: Number(el.dataset.depth),
-      x: gsap.quickTo(el, "x", { duration: 1.2, ease: "power3" }),
-      y: gsap.quickTo(el, "y", { duration: 1.2, ease: "power3" }),
-    }));
-    const onPointer = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-      const nx = event.clientX / window.innerWidth - 0.5;
-      const ny = event.clientY / window.innerHeight - 0.5;
-      layers.forEach((layer) => {
-        layer.x(nx * layer.depth * 40);
-        layer.y(ny * layer.depth * 28);
-      });
-    };
-    window.addEventListener("pointermove", onPointer, { passive: true });
-
     const ctx = gsap.context(() => {
       const scrollOut = { trigger: section, start: "top top", end: "bottom top", scrub: true };
-      gsap.to(".hero-copy", { yPercent: -14, opacity: 0, ease: "none", scrollTrigger: scrollOut });
-      gsap.to(".hero-stage", { yPercent: -6, scale: 0.92, opacity: 0.2, ease: "none", scrollTrigger: scrollOut });
+      // Explicit start values: the intro fade may still be running when these are created.
+      gsap.fromTo(".hero-copy-scroll", { yPercent: 0, opacity: 1 }, { yPercent: -14, opacity: 0, ease: "none", scrollTrigger: scrollOut });
+      gsap.fromTo(".hero-stage-scroll", { yPercent: 0, scale: 1, opacity: 1 }, { yPercent: -6, scale: 0.92, opacity: 0.2, ease: "none", scrollTrigger: scrollOut });
     }, section);
 
     return () => {
-      window.removeEventListener("pointermove", onPointer);
       ctx.revert();
     };
   }, [ready]);
@@ -85,6 +63,7 @@ export default function Hero({ ready }: { ready: boolean }) {
       {ready && (
         <div className="hero-inner container">
           <div className="hero-copy">
+            <div className="hero-copy-scroll">
             <motion.p
               className="hero-pill mono"
               initial={{ opacity: 0, y: 12 }}
@@ -139,15 +118,6 @@ export default function Hero({ ready }: { ready: boolean }) {
               delay={base + 0.5}
               stagger={0.05}
             />
-            <motion.p
-              className="hero-intro"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, ease: EASE_OUT, delay: base + 0.9 }}
-            >
-              Electronics &amp; Communication engineer and developer — App Developer Intern at BNK Realtors, with shipped
-              Android apps, Generative AI features and data products behind me.
-            </motion.p>
             <motion.div
               className="hero-actions"
               initial={{ opacity: 0, y: 16 }}
@@ -181,6 +151,7 @@ export default function Hero({ ready }: { ready: boolean }) {
                 </a>
               </Magnetic>
             </motion.div>
+            </div>
           </div>
 
           <motion.div
@@ -189,6 +160,7 @@ export default function Hero({ ready }: { ready: boolean }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 1.4, ease: EASE_OUT, delay: base + 0.3 }}
           >
+            <div className="hero-stage-scroll">
             <div className="hero-halo" aria-hidden="true" />
             {webgl ? (
               <SceneBoundary fallback={illustrated}>
@@ -199,11 +171,7 @@ export default function Hero({ ready }: { ready: boolean }) {
             ) : (
               illustrated
             )}
-            {floatingChips.map((chip) => (
-              <span key={chip.label} className={`hero-chip ${chip.className} mono`} data-depth={chip.depth} aria-hidden="true">
-                {chip.label}
-              </span>
-            ))}
+            </div>
           </motion.div>
         </div>
       )}
