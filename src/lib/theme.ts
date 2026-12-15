@@ -4,7 +4,7 @@ import { prefersReducedMotion } from "./motion";
 export type Theme = "dark" | "light";
 
 const STORAGE_KEY = "portfolio-theme";
-const THEME_COLORS: Record<Theme, string> = { dark: "#08080A", light: "#F4F2EE" };
+const THEME_COLORS: Record<Theme, string> = { dark: "#07061A", light: "#F6F4FF" };
 
 export const getTheme = (): Theme => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
 

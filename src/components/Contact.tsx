@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { asset, profile } from "../data/portfolio";
 import { EASE_OUT } from "../lib/motion";
 import { GithubIcon, LeetcodeIcon, LinkedinIcon } from "./Icons";
-import AppWindow from "./AppWindow";
 import { Reveal, SplitText } from "./primitives";
 
 type Field = "name" | "email" | "message";
@@ -111,7 +110,8 @@ function ContactForm() {
   const subjectName = values.name.trim();
 
   return (
-    <AppWindow kind="mail" title="New Message" className="mail">
+    <div className="glass mail">
+      <p className="mail-head mono" aria-hidden="true"><span className="mail-dot" /> New message</p>
       <form className="mail-form" onSubmit={submit} noValidate aria-describedby="contact-form-note">
         <div className="mail-toolbar">
           <button className="mail-send" type="submit">
@@ -151,7 +151,7 @@ function ContactForm() {
           </AnimatePresence>
         </div>
       </form>
-    </AppWindow>
+    </div>
   );
 }
 
@@ -226,7 +226,7 @@ export default function Contact() {
 
         <div className="contact-grid">
           <Reveal className="contact-info">
-            <AppWindow title="Contacts — Meghan Gowda" className="contact-card">
+            <div className="glass contact-card">
             <div className="contact-card-head">
               <span className="contact-avatar" aria-hidden="true">
                 MG
@@ -267,7 +267,7 @@ export default function Contact() {
                 </a>
               </li>
             </ul>
-            </AppWindow>
+            </div>
           </Reveal>
           <Reveal delay={0.12}>
             <ContactForm />

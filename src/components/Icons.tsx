@@ -81,7 +81,7 @@ export function SkillIcon({ icon, className }: { icon: SkillIconType; className?
 
 /** Brand colour for a skill, used as a subtle glow on hover. */
 export function skillColor(icon: SkillIconType) {
-  return icon.type === "brand" ? `#${brands[icon.name].hex}` : "#FF6A3D";
+  return icon.type === "brand" ? `#${brands[icon.name].hex}` : "#A78BFA";
 }
 
 export const GithubIcon = ({ className }: { className?: string }) => <BrandIcon icon={siGithub} className={className} />;

@@ -1,137 +1,9 @@
-import { useInView } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowUpRight, Award, GraduationCap, MapPin, Sparkles } from "lucide-react";
 import { aboutParagraphs, aboutStatement, aboutStats, asset, education, profile, recognition } from "../data/portfolio";
-import { prefersReducedMotion } from "../lib/motion";
-import AppWindow from "./AppWindow";
 import { Counter, Reveal, SectionHeader } from "./primitives";
+import Tilt from "./Tilt";
 
-type Entry = { kind: "cmd"; text: string } | { kind: "out"; id: string; node: ReactNode };
-
-const entries: Entry[] = [
-  { kind: "cmd", text: "whoami" },
-  {
-    kind: "out",
-    id: "who",
-    node: (
-      <p>
-        <span className="t-strong">{profile.name}</span>
-        <span className="t-dim"> — </span>
-        {profile.roles.join(" · ")}
-        <span className="t-dim"> · {profile.location}</span>
-      </p>
-    ),
-  },
-  { kind: "cmd", text: "cat about.md" },
-  { kind: "out", id: "statement", node: <p className="t-head"># {aboutStatement}</p> },
-  ...aboutParagraphs.map((paragraph, i): Entry => ({ kind: "out", id: `p${i}`, node: <p>{paragraph}</p> })),
-  { kind: "cmd", text: "ls education/" },
-  ...education.map(
-    (item): Entry => ({
-      kind: "out",
-      id: item.title,
-      node: (
-        <p className="t-row">
-          <span className="t-dir">{item.title}</span>
-          <span className="t-dim">{item.place}</span>
-          <span className="t-num">{item.period}</span>
-          <span className="t-accent">{item.note}</span>
-        </p>
-      ),
-    }),
-  ),
-  { kind: "cmd", text: "ls recognition/" },
-  ...recognition.map(
-    (item): Entry => ({
-      kind: "out",
-      id: item.title,
-      node: (
-        <p className="t-row">
-          <span className={`t-tag t-tag--${item.kind.toLowerCase()}`}>[{item.kind}]</span>
-          {item.href ? (
-            <a className="t-link" href={item.href} target="_blank" rel="noopener noreferrer">
-              {item.title} <ArrowUpRight aria-hidden="true" />
-              <span className="sr-only">(opens IEEE Xplore in a new tab)</span>
-            </a>
-          ) : (
-            <span className="t-file">{item.title}</span>
-          )}
-          <span className="t-dim">{item.detail}</span>
-        </p>
-      ),
-    }),
-  ),
-];
-
-function Prompt({ children, caret }: { children?: ReactNode; caret?: boolean }) {
-  return (
-    <p className="t-prompt">
-      <span className="t-user">meghan@portfolio</span> <span className="t-path">~</span> <span className="t-sym">%</span>{" "}
-      <span className="t-cmd">{children}</span>
-      {caret && <span className="t-caret" aria-hidden="true" />}
-    </p>
-  );
-}
-
-/** A terminal that types its commands and prints their output once in view. */
-function Terminal() {
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(bodyRef, { once: true, margin: "0px 0px -20% 0px" });
-  const [shown, setShown] = useState(() => (prefersReducedMotion() ? entries.length : 0));
-  const [chars, setChars] = useState(0);
-  const done = shown >= entries.length;
-
-  useEffect(() => {
-    if (!inView || done) return;
-    const entry = entries[shown];
-    let delay: number;
-    let next: () => void;
-    if (entry.kind === "cmd") {
-      if (chars < entry.text.length) {
-        delay = chars === 0 ? 420 : 45 + Math.random() * 40;
-        next = () => setChars((c) => c + 1);
-      } else {
-        delay = 320;
-        next = () => {
-          setShown((s) => s + 1);
-          setChars(0);
-        };
-      }
-    } else {
-      delay = 110;
-      next = () => setShown((s) => s + 1);
-    }
-    const timer = window.setTimeout(next, delay);
-    return () => window.clearTimeout(timer);
-  }, [inView, shown, chars, done]);
-
-  const finish = () => setShown(entries.length);
-  const current = !done ? entries[shown] : null;
-
-  return (
-    <AppWindow
-      kind="terminal"
-      title="meghan — zsh — 80×24"
-      className="terminal"
-      extra={
-        !done && (
-          <button type="button" className="window-skip mono" onClick={finish}>
-            Skip ▸
-          </button>
-        )
-      }
-    >
-      <div ref={bodyRef} className="terminal-body" onClick={finish} onFocusCapture={finish}>
-        {entries.slice(0, shown).map((entry, i) =>
-          entry.kind === "cmd" ? <Prompt key={`c${i}`}>{entry.text}</Prompt> : <div key={entry.id} className="t-out">{entry.node}</div>,
-        )}
-        {current?.kind === "cmd" && <Prompt caret>{current.text.slice(0, chars)}</Prompt>}
-        {done && <Prompt caret />}
-      </div>
-    </AppWindow>
-  );
-}
-
+/** About as a bento grid of glass tiles that tilt toward the pointer. */
 export default function About() {
   return (
     <section className="section about" id="about" aria-labelledby="about-title">
@@ -144,46 +16,102 @@ export default function About() {
           emphasis={["practical"]}
         />
 
-        <div className="about-desk">
-          <Reveal className="about-terminal">
-            <Terminal />
+        <div className="bento">
+          <Reveal className="bento-cell bento-cell--story">
+            <Tilt className="tile tile--story" max={4}>
+              <p className="tile-kicker mono depth-1">
+                <Sparkles aria-hidden="true" /> In short
+              </p>
+              <p className="tile-statement depth-2">{aboutStatement}</p>
+              <div className="tile-paragraphs depth-1">
+                {aboutParagraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
+            </Tilt>
           </Reveal>
 
-          <div className="about-side">
-            <Reveal delay={0.1}>
-              <AppWindow title="portrait.jpg — Preview" className="preview">
-                <figure className="preview-figure">
-                  <img
-                    src={asset(profile.portrait)}
-                    alt={`Portrait of ${profile.name}`}
-                    width={480}
-                    height={640}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <figcaption className="mono">
-                    <span>{profile.name}</span>
-                    <span>{profile.location}</span>
-                  </figcaption>
-                </figure>
-              </AppWindow>
-            </Reveal>
+          <Reveal className="bento-cell bento-cell--portrait" delay={0.08}>
+            <Tilt className="tile tile--portrait" max={8}>
+              <figure className="portrait">
+                <img
+                  src={asset(profile.portrait)}
+                  alt={`Portrait of ${profile.name}`}
+                  width={480}
+                  height={640}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption className="portrait-caption depth-3">
+                  <strong>{profile.name}</strong>
+                  <span className="mono">
+                    <MapPin aria-hidden="true" /> {profile.location}
+                  </span>
+                </figcaption>
+              </figure>
+            </Tilt>
+          </Reveal>
 
-            <Reveal delay={0.18}>
-              <AppWindow title="Activity — highlights" className="activity">
-                <dl className="activity-list">
-                  {aboutStats.map((stat) => (
-                    <div className="activity-row" key={stat.label}>
-                      <dt>{stat.label}</dt>
-                      <dd>
-                        <Counter value={stat.value} suffix={stat.suffix} />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </AppWindow>
+          {aboutStats.map((stat, i) => (
+            <Reveal className="bento-cell bento-cell--stat" key={stat.label} delay={0.1 + i * 0.06}>
+              <Tilt className={`tile tile--stat tile--stat-${i}`} max={10}>
+                <p className="tile-number depth-3">
+                  <Counter value={stat.value} suffix={stat.suffix} />
+                </p>
+                <p className="tile-label depth-1">{stat.label}</p>
+              </Tilt>
             </Reveal>
-          </div>
+          ))}
+
+          <Reveal className="bento-cell bento-cell--edu" delay={0.1}>
+            <Tilt className="tile tile--list" max={5}>
+              <h3 className="tile-title depth-1">
+                <GraduationCap aria-hidden="true" /> Education
+              </h3>
+              <ul className="tile-list depth-2">
+                {education.map((item) => (
+                  <li key={item.title}>
+                    <span className="tile-list-main">
+                      <strong>{item.title}</strong>
+                      <span>{item.place}</span>
+                    </span>
+                    <span className="tile-list-side mono">
+                      <span>{item.period}</span>
+                      <span className="tile-badge">{item.note}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Tilt>
+          </Reveal>
+
+          <Reveal className="bento-cell bento-cell--rec" delay={0.16}>
+            <Tilt className="tile tile--list" max={5}>
+              <h3 className="tile-title depth-1">
+                <Award aria-hidden="true" /> Recognition
+              </h3>
+              <ul className="tile-list depth-2">
+                {recognition.map((item) => (
+                  <li key={item.title}>
+                    <span className="tile-list-main">
+                      {item.href ? (
+                        <a className="tile-link" href={item.href} target="_blank" rel="noopener noreferrer">
+                          <strong>{item.title}</strong> <ArrowUpRight aria-hidden="true" />
+                          <span className="sr-only">(opens IEEE Xplore in a new tab)</span>
+                        </a>
+                      ) : (
+                        <strong>{item.title}</strong>
+                      )}
+                      <span>{item.detail}</span>
+                    </span>
+                    <span className="tile-list-side mono">
+                      <span className="tile-badge">{item.kind}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Tilt>
+          </Reveal>
         </div>
       </div>
     </section>

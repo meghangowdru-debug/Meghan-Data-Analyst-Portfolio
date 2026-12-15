@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Lock, RotateCw } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 import { profile, projects, type Project } from "../data/portfolio";
 import { EASE_OUT } from "../lib/motion";
@@ -7,6 +7,7 @@ import { GithubIcon } from "./Icons";
 import ProjectView from "./ProjectView";
 import ProjectVisual from "./ProjectVisual";
 import { Magnetic, SectionHeader } from "./primitives";
+import Tilt from "./Tilt";
 
 const digits = (value: string) => value.replace(/[^\d.]/g, "");
 
@@ -41,26 +42,10 @@ function ProjectCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       transition={{ duration: 1.2, ease: EASE_OUT, delay: featured ? 0 : (order % 2) * 0.12 }}
-     
     >
-      <div className="browser">
-        <div className="browser-bar" aria-hidden="true">
-          <span className="window-lights">
-            <i />
-            <i />
-            <i />
-          </span>
-          <span className="browser-nav">
-            <ArrowLeft />
-            <ArrowRight />
-            <RotateCw />
-          </span>
-          <span className="browser-url mono">
-            <Lock />
-            {project.github.replace(/^https?:\/\//, "")}
-          </span>
-        </div>
-        <div className="project-media">
+      <Tilt className="project-card" max={featured ? 4 : 6}>
+      <div className="project-media" onClick={() => onOpen(project)}>
+        <div className="project-media-inner depth-1">
           <ProjectVisual project={project} eager={featured} />
         </div>
       </div>
@@ -102,13 +87,13 @@ function ProjectCard({
             href={project.github}
             target="_blank"
             rel="noopener noreferrer"
-           
             aria-label={`${project.title} source on GitHub (opens in a new tab)`}
           >
             <GithubIcon /> Source <ArrowUpRight aria-hidden="true" />
           </a>
         </div>
       </div>
+      </Tilt>
     </motion.article>
   );
 }
