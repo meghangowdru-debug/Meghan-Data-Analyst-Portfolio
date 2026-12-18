@@ -1,176 +1,178 @@
 import { motion } from "motion/react";
-import { ArrowDownRight, ArrowUpRight, MapPin } from "lucide-react";
-import { Component, lazy, Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
-import { profile } from "../data/portfolio";
+import { ArrowDownRight, ArrowUpRight, Code2, Smartphone, Sparkles } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { asset, profile } from "../data/portfolio";
 import { EASE_OUT, gsap, prefersReducedMotion, scrollToTarget } from "../lib/motion";
-import HeroScene from "./HeroScene";
-import { Magnetic, SplitText } from "./primitives";
+import { GithubIcon, LinkedinIcon } from "./Icons";
+import { Magnetic } from "./primitives";
 
-const HeroScene3D = lazy(() => import("./HeroScene3D"));
+const nameLines = ["Meghan", "Gowda B Y"];
 
-function hasWebGL() {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
-/** If the 3D scene fails for any reason, show the illustrated scene instead. */
-class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
+/** Icons for the roles, in the order profile.roles lists them: App, Software, AI. */
+const ROLE_ICONS = [Smartphone, Code2, Sparkles];
 
 export default function Hero({ ready }: { ready: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const webgl = useMemo(() => hasWebGL(), []);
 
-  // Scroll-out choreography.
+  // Scroll-out choreography. Explicit start values matter: the intro animation
+  // may still be running when these tweens are created.
   useEffect(() => {
     const section = sectionRef.current;
     if (!section || !ready || prefersReducedMotion()) return;
-
     const ctx = gsap.context(() => {
       const scrollOut = { trigger: section, start: "top top", end: "bottom top", scrub: true };
-      // Explicit start values: the intro fade may still be running when these are created.
-      gsap.fromTo(".hero-copy-scroll", { yPercent: 0, opacity: 1 }, { yPercent: -14, opacity: 0, ease: "none", scrollTrigger: scrollOut });
-      gsap.fromTo(".hero-stage-scroll", { yPercent: 0, scale: 1, opacity: 1 }, { yPercent: -6, scale: 0.92, opacity: 0.2, ease: "none", scrollTrigger: scrollOut });
+      gsap.fromTo(".hero-text-scroll", { yPercent: 0, opacity: 1 }, { yPercent: -12, opacity: 0, ease: "none", scrollTrigger: scrollOut });
+      gsap.fromTo(".hero-visual-scroll", { yPercent: 0, opacity: 1 }, { yPercent: 10, opacity: 0.2, ease: "none", scrollTrigger: scrollOut });
     }, section);
-
-    return () => {
-      ctx.revert();
-    };
+    return () => ctx.revert();
   }, [ready]);
 
   const base = 0.15;
-  const illustrated = (
-    <div className="hero-fallback">
-      <HeroScene />
-    </div>
-  );
+  const go = (target: string) => (event: React.MouseEvent) => {
+    event.preventDefault();
+    scrollToTarget(target);
+  };
 
   return (
     <section ref={sectionRef} className="hero" id="home" aria-labelledby="hero-title">
-      <div className="hero-grid-floor" aria-hidden="true" />
+      <div className="hero-bg" aria-hidden="true">
+        <span className="hero-glow hero-glow--a" />
+        <span className="hero-glow hero-glow--b" />
+        <span className="hero-grid" />
+      </div>
 
       {ready && (
         <div className="hero-inner container">
-          <div className="hero-copy">
-            <div className="hero-copy-scroll">
-            <motion.p
-              className="hero-pill mono"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, ease: EASE_OUT, delay: base }}
-            >
-              <span className="hero-pill-dot" aria-hidden="true" />
-              Open to developer roles
-              <span className="hero-pill-sep" aria-hidden="true" />
-              <MapPin aria-hidden="true" /> {profile.location}
-            </motion.p>
+          <div className="hero-text">
+            <div className="hero-text-scroll">
+              <motion.p
+                className="hero-status mono"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, ease: EASE_OUT, delay: base }}
+              >
+                <span className="status-dot" aria-hidden="true" />
+                {profile.status}
+                <span className="hero-status-sep" aria-hidden="true" />
+                {profile.location}
+              </motion.p>
 
-            <h1 className="hero-name" id="hero-title">
-              <span className="sr-only">{profile.name}</span>
-              <span className="hero-name-line" aria-hidden="true">
-                {["Meghan", "Gowda B Y"].map((line, l) => (
-                  <span className={`hero-name-row${l === 1 ? " is-gradient" : ""}`} key={line}>
+              <h1 className="hero-name" id="hero-title">
+                <span className="sr-only">{profile.name}</span>
+                {nameLines.map((line, i) => (
+                  <span className="hero-name-line" aria-hidden="true" key={line}>
                     <span className="split-mask">
                       <motion.span
                         className="split-inner"
-                        initial={{ y: "110%", rotateX: -40 }}
-                        animate={{ y: "0%", rotateX: 0 }}
-                        transition={{ duration: 1.2, ease: EASE_OUT, delay: base + 0.1 + l * 0.12 }}
+                        initial={{ y: "110%" }}
+                        animate={{ y: "0%" }}
+                        transition={{ duration: 1.15, ease: EASE_OUT, delay: base + 0.1 + i * 0.1 }}
                       >
                         {line}
                       </motion.span>
                     </span>
                   </span>
                 ))}
-              </span>
-            </h1>
+              </h1>
 
-            <ul className="hero-roles" aria-label="Roles">
-              {profile.roles.map((role, i) => (
-                <motion.li
-                  key={role}
-                  initial={{ opacity: 0, y: 10, scale: 0.94 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ duration: 0.7, ease: EASE_OUT, delay: base + 0.4 + i * 0.08 }}
-                >
-                  {role}
-                </motion.li>
-              ))}
-            </ul>
+              <ul className="hero-roles" aria-label="Roles">
+                {profile.roles.map((role, i) => {
+                  const Icon = ROLE_ICONS[i] ?? Code2;
+                  const isLast = i === profile.roles.length - 1;
+                  return (
+                    <motion.li
+                      key={role}
+                      className={`hero-role-chip${isLast ? " hero-role-chip--accent" : ""}`}
+                      initial={{ opacity: 0, y: 14, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ duration: 0.8, ease: EASE_OUT, delay: base + 0.45 + i * 0.09 }}
+                    >
+                      <span className="hero-role-icon" aria-hidden="true">
+                        <Icon />
+                      </span>
+                      {role}
+                    </motion.li>
+                  );
+                })}
+              </ul>
 
-            <SplitText
-              as="p"
-              className="hero-headline"
-              text="Building apps, AI features & the data beneath them."
-              emphasis={["AI", "features"]}
-              immediate
-              delay={base + 0.5}
-              stagger={0.05}
-            />
-            <motion.div
-              className="hero-actions"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, ease: EASE_OUT, delay: base + 1.05 }}
-            >
-              <Magnetic>
-                <a
-                  className="btn btn-primary"
-                  href="#projects"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    scrollToTarget("#projects");
-                  }}
-                >
-                  <span className="btn-label" data-text="View selected work">View selected work</span>
-                  <ArrowDownRight aria-hidden="true" />
-                </a>
-              </Magnetic>
-              <Magnetic>
-                <a
-                  className="btn btn-ghost"
-                  href="#contact"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    scrollToTarget("#contact");
-                  }}
-                >
-                  <span className="btn-label" data-text="Get in touch">Get in touch</span>
-                  <ArrowUpRight aria-hidden="true" />
-                </a>
-              </Magnetic>
-            </motion.div>
+              <motion.p
+                className="hero-intro"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, ease: EASE_OUT, delay: base + 0.6 }}
+              >
+                {profile.intro}
+              </motion.p>
+
+              <motion.div
+                className="hero-actions"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, ease: EASE_OUT, delay: base + 0.75 }}
+              >
+                <Magnetic>
+                  <a className="btn btn-primary" href="#projects" onClick={go("#projects")}>
+                    <span className="btn-label" data-text="View my work">View my work</span>
+                    <ArrowDownRight aria-hidden="true" />
+                  </a>
+                </Magnetic>
+                <Magnetic>
+                  <a className="btn btn-ghost" href="#contact" onClick={go("#contact")}>
+                    <span className="btn-label" data-text="Contact me">Contact me</span>
+                    <ArrowUpRight aria-hidden="true" />
+                  </a>
+                </Magnetic>
+              </motion.div>
+
+              <motion.ul
+                className="hero-links"
+                aria-label="Profiles"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 1, delay: base + 0.95 }}
+              >
+                <li>
+                  <a href={profile.links.github} target="_blank" rel="noopener noreferrer">
+                    <GithubIcon /> GitHub <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </li>
+                <li>
+                  <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer">
+                    <LinkedinIcon /> LinkedIn <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </li>
+              </motion.ul>
             </div>
           </div>
 
           <motion.div
-            className="hero-stage"
-            initial={{ opacity: 0, scale: 0.9, y: 30 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 1.4, ease: EASE_OUT, delay: base + 0.3 }}
+            className="hero-visual"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.3, ease: EASE_OUT, delay: base + 0.3 }}
           >
-            <div className="hero-stage-scroll">
-            <div className="hero-halo" aria-hidden="true" />
-            {webgl ? (
-              <SceneBoundary fallback={illustrated}>
-                <Suspense fallback={<div className="hero-3d hero-3d--loading" aria-hidden="true" />}>
-                  <HeroScene3D />
-                </Suspense>
-              </SceneBoundary>
-            ) : (
-              illustrated
-            )}
+            <div className="hero-visual-scroll">
+              <figure className="portrait-frame">
+                <span className="portrait-ring" aria-hidden="true" />
+                <div className="portrait-media">
+                  <img
+                    src={asset(profile.portrait)}
+                    alt={`Portrait of ${profile.name}`}
+                    width={480}
+                    height={640}
+                    fetchPriority="high"
+                    decoding="async"
+                  />
+                </div>
+                <span className="portrait-corner portrait-corner--tl" aria-hidden="true" />
+                <span className="portrait-corner portrait-corner--br" aria-hidden="true" />
+                <figcaption className="portrait-card">
+                  <span className="mono">Focus</span>
+                  <strong>{profile.focus}</strong>
+                  <span>{profile.location}</span>
+                </figcaption>
+              </figure>
             </div>
           </motion.div>
         </div>
@@ -181,22 +183,12 @@ export default function Hero({ ready }: { ready: boolean }) {
           className="hero-foot container mono"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: base + 1.4 }}
+          transition={{ duration: 1, delay: base + 1.2 }}
         >
-          <a
-            className="scroll-cue"
-            href="#about"
-            onClick={(event) => {
-              event.preventDefault();
-              scrollToTarget("#about");
-            }}
-          >
-            <span className="scroll-cue-mouse" aria-hidden="true">
-              <i />
-            </span>
-            Scroll to explore
+          <a className="scroll-cue" href="#about" onClick={go("#about")}>
+            <span className="scroll-cue-line" aria-hidden="true" />
+            Scroll
           </a>
-          <span>Portfolio — 2026</span>
         </motion.div>
       )}
     </section>

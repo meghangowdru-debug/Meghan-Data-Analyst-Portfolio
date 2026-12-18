@@ -1,34 +1,46 @@
 import {
   Bot,
-  ChartColumn,
-  ChartLine,
+  Braces,
+  BrainCircuit,
   Cloud,
-  ScanEye,
+  Code2,
+  Database,
+  Layers,
+  MessageSquareText,
+  Mic,
+  Network,
+  Plug,
+  Sparkle,
   Sparkles,
-  Table2,
+  Webhook,
   Workflow,
   type LucideIcon,
 } from "lucide-react";
 import {
   siAndroid,
+  siAndroidstudio,
+  siCapacitor,
   siCss,
+  siDjango,
+  siDocker,
   siGit,
   siGithub,
   siGooglegemini,
   siHtml5,
   siJavascript,
-  siJetpackcompose,
-  siJupyter,
   siKotlin,
+  siLinux,
   siLeetcode,
+  siMariadb,
+  siModelcontextprotocol,
   siMysql,
-  siNumpy,
-  siPandas,
-  siPostgresql,
+  siN8n,
+  siNodedotjs,
+  siNpm,
+  siPostman,
   siPython,
   siReact,
-  siScikitlearn,
-  siTypescript,
+  siSupabase,
   type SimpleIcon,
 } from "simple-icons";
 import type { BrandIconName, GlyphIconName, SkillIcon as SkillIconType } from "../data/portfolio";
@@ -36,33 +48,45 @@ import type { BrandIconName, GlyphIconName, SkillIcon as SkillIconType } from ".
 const brands: Record<BrandIconName, SimpleIcon> = {
   python: siPython,
   javascript: siJavascript,
-  typescript: siTypescript,
   html: siHtml5,
   css: siCss,
-  mysql: siMysql,
-  postgresql: siPostgresql,
-  kotlin: siKotlin,
   react: siReact,
+  kotlin: siKotlin,
   android: siAndroid,
-  compose: siJetpackcompose,
-  gemini: siGooglegemini,
+  capacitor: siCapacitor,
+  nodejs: siNodedotjs,
+  django: siDjango,
+  mariadb: siMariadb,
+  mysql: siMysql,
+  supabase: siSupabase,
+  n8n: siN8n,
   git: siGit,
   github: siGithub,
-  pandas: siPandas,
-  numpy: siNumpy,
-  sklearn: siScikitlearn,
-  jupyter: siJupyter,
+  docker: siDocker,
+  postman: siPostman,
+  androidstudio: siAndroidstudio,
+  linux: siLinux,
+  npm: siNpm,
+  gemini: siGooglegemini,
+  mcp: siModelcontextprotocol,
 };
 
 const glyphs: Record<GlyphIconName, LucideIcon> = {
+  database: Database,
   sparkles: Sparkles,
+  plug: Plug,
+  mic: Mic,
+  code: Code2,
+  braces: Braces,
+  webhook: Webhook,
+  network: Network,
   workflow: Workflow,
-  chart: ChartColumn,
-  table: Table2,
   cloud: Cloud,
-  shield: ScanEye,
+  brain: BrainCircuit,
+  prompt: MessageSquareText,
   bot: Bot,
-  line: ChartLine,
+  layers: Layers,
+  sparkle: Sparkle,
 };
 
 export function BrandIcon({ icon, className }: { icon: SimpleIcon; className?: string }) {
@@ -79,9 +103,14 @@ export function SkillIcon({ icon, className }: { icon: SkillIconType; className?
   return <Glyph className={className} aria-hidden="true" strokeWidth={1.5} />;
 }
 
-/** Brand colour for a skill, used as a subtle glow on hover. */
+/** Brand colour for a skill, used to tint its icon and hover glow. Near-black
+ *  brand colours vanish on the dark theme, so those use the text colour. */
 export function skillColor(icon: SkillIconType) {
-  return icon.type === "brand" ? `#${brands[icon.name].hex}` : "#A78BFA";
+  if (icon.type !== "brand") return "#5EE7F5";
+  const hex = brands[icon.name].hex;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luminance < 0.16 ? "var(--ink)" : `#${hex}`;
 }
 
 export const GithubIcon = ({ className }: { className?: string }) => <BrandIcon icon={siGithub} className={className} />;

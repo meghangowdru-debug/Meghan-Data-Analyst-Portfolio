@@ -1,121 +1,143 @@
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { useState, type CSSProperties } from "react";
-import { profile, projects, type Project } from "../data/portfolio";
-import { EASE_OUT } from "../lib/motion";
+import { AnimatePresence } from "motion/react";
+import { ArrowRight, ArrowUpRight, Download, Lock } from "lucide-react";
+import { useRef, useState, type CSSProperties } from "react";
+import { featuredProjects, profile, projects, type FeaturedProject } from "../data/portfolio";
+import { useCardGlow } from "../lib/useCardGlow";
+import FeaturedVisual from "./FeaturedVisual";
 import { GithubIcon } from "./Icons";
 import ProjectView from "./ProjectView";
-import ProjectVisual from "./ProjectVisual";
-import { Magnetic, SectionHeader } from "./primitives";
-import Tilt from "./Tilt";
+import { Magnetic, Reveal, SectionHeader } from "./primitives";
 
-const digits = (value: string) => value.replace(/[^\d.]/g, "");
-
-/**
- * Two key results per card: the project's headline figure, plus the first
- * metric that says something different (all values come from the data file).
- */
-function keyResults(project: Project) {
-  const { highlight, metrics } = project;
-  const second = metrics.find(
-    (m) => m.label.toLowerCase() !== highlight.label.toLowerCase() && digits(m.value) !== digits(highlight.value),
-  );
-  return [highlight, ...(second ? [{ value: second.value, label: second.label }] : [])];
-}
-
-function ProjectCard({
-  project,
-  featured,
-  order,
-  onOpen,
-}: {
-  project: Project;
-  featured: boolean;
-  order: number;
-  onOpen: (p: Project) => void;
-}) {
+function FeaturedCard({ project, index }: { project: FeaturedProject; index: number }) {
+  const hasLinks = Boolean(project.github || project.download);
   return (
-    <motion.article
-      className={`project${featured ? " project--featured" : ""}`}
-      style={{ "--project-accent": project.accent } as CSSProperties}
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 1.2, ease: EASE_OUT, delay: featured ? 0 : (order % 2) * 0.12 }}
-    >
-      <Tilt className="project-card" max={featured ? 4 : 6}>
-      <div className="project-media" onClick={() => onOpen(project)}>
-        <div className="project-media-inner depth-1">
-          <ProjectVisual project={project} eager={featured} />
-        </div>
+    <Reveal as="article" className="feature glow-card" delay={(index % 3) * 0.08}>
+      <div className="feature-media">
+        <FeaturedVisual kind={project.visual} />
       </div>
 
-      <div className="project-body">
-        <div className="project-meta mono">
-          <span className="project-index">{project.index}</span>
+      <div className="feature-body">
+        <p className="feature-meta mono">
+          <span className="feature-index">{String(index + 1).padStart(2, "0")}</span>
           <span>{project.category}</span>
-        </div>
+          {project.client && <span className="feature-client">{project.client}</span>}
+        </p>
 
-        <h3 className="project-title">
-          <button type="button" className="project-open" aria-haspopup="dialog" onClick={() => onOpen(project)}>
-            {project.title}
-          </button>
+        <h3 className="feature-title">
+          {project.github ? (
+            <a href={project.github} target="_blank" rel="noopener noreferrer" className="feature-link">
+              {project.title}
+              <span className="sr-only"> — source on GitHub (opens in a new tab)</span>
+            </a>
+          ) : (
+            project.title
+          )}
         </h3>
-        <p className="project-tagline">{featured ? project.summary : project.tagline}</p>
+        <p className="feature-desc">{project.description}</p>
 
-        <dl className="project-results">
-          {keyResults(project).map((result) => (
-            <div key={result.label}>
-              <dt>{result.label}</dt>
-              <dd>{result.value}</dd>
-            </div>
-          ))}
-        </dl>
+        {project.facts && (
+          <dl className="feature-facts">
+            {project.facts.map((fact) => (
+              <div key={fact.label}>
+                <dd>{fact.value}</dd>
+                <dt>{fact.label}</dt>
+              </div>
+            ))}
+          </dl>
+        )}
 
-        <div className="project-actions">
-          <span className="project-more" aria-hidden="true">
-            View case study <ArrowRight />
-          </span>
-          <a
-            className="project-github"
-            href={project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${project.title} source on GitHub (opens in a new tab)`}
-          >
-            <GithubIcon /> Source <ArrowUpRight aria-hidden="true" />
-          </a>
+        {project.stack.length > 0 && (
+          <ul className="feature-stack" aria-label="Technology stack">
+            {project.stack.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        )}
+
+        <div className="feature-actions">
+          {project.github && (
+            <a className="feature-btn feature-btn--primary" href={project.github} target="_blank" rel="noopener noreferrer">
+              <GithubIcon /> View project <ArrowUpRight aria-hidden="true" />
+              <span className="sr-only">(opens GitHub in a new tab)</span>
+            </a>
+          )}
+          {project.download && (
+            <a className="feature-btn" href={project.download.href} target="_blank" rel="noopener noreferrer">
+              <Download aria-hidden="true" /> {project.download.label}
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          )}
+          {!hasLinks && (
+            <span className="feature-private mono">
+              <Lock aria-hidden="true" /> No public repository
+            </span>
+          )}
         </div>
       </div>
-      </Tilt>
-    </motion.article>
+    </Reveal>
   );
 }
 
 export default function Projects() {
   const [openId, setOpenId] = useState<string | null>(null);
   const openIndex = projects.findIndex((p) => p.id === openId);
-  const [featured, ...rest] = projects;
+  const gridRef = useRef<HTMLDivElement>(null);
+  useCardGlow(gridRef);
 
   return (
     <section className="section projects" id="projects" aria-labelledby="projects-title">
       <div className="container">
         <SectionHeader
-          index="04"
-          label="Selected work"
-          title="Projects with a point of view."
+          index="03"
+          label="Featured projects"
+          title="Selected work, built end to end."
           titleId="projects-title"
-          emphasis={["point", "view"]}
-          intro="Products and analyses built end to end — from the data layer to the interface people actually use. Open any project for the full case study."
+          emphasis={["work"]}
+          intro="Applications, AI tools and data products: from the interface people use to the data underneath."
         />
 
-        <div className="project-list">
-          <ProjectCard project={featured} featured order={0} onOpen={(p) => setOpenId(p.id)} />
-          <div className="project-grid">
-            {rest.map((project, i) => (
-              <ProjectCard key={project.id} project={project} featured={false} order={i} onOpen={(p) => setOpenId(p.id)} />
+        <div className="feature-grid" ref={gridRef}>
+          {featuredProjects.map((project, i) => (
+            <FeaturedCard key={project.id} project={project} index={i} />
+          ))}
+        </div>
+
+        <div className="more-work">
+          <Reveal className="more-work-head">
+            <h3>More work</h3>
+            <p>Data and analytics case studies.</p>
+          </Reveal>
+          <ul className="more-list">
+            {projects.map((project, i) => (
+              <Reveal as="li" key={project.id} className="more-row" delay={i * 0.04}>
+                <span className="more-index mono">{project.index}</span>
+                <span className="more-main" style={{ "--project-accent": project.accent } as CSSProperties}>
+                  <button type="button" className="more-open" aria-haspopup="dialog" onClick={() => setOpenId(project.id)}>
+                    {project.title}
+                  </button>
+                  <span className="more-category">{project.category}</span>
+                </span>
+                <span className="more-highlight">
+                  <strong>{project.highlight.value}</strong>
+                  <span>{project.highlight.label}</span>
+                </span>
+                <span className="more-actions">
+                  <span className="more-case mono" aria-hidden="true">
+                    Case study <ArrowRight />
+                  </span>
+                  <a
+                    className="more-github"
+                    href={project.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${project.title} source on GitHub (opens in a new tab)`}
+                  >
+                    <GithubIcon />
+                  </a>
+                </span>
+              </Reveal>
             ))}
-          </div>
+          </ul>
         </div>
 
         <div className="projects-more">

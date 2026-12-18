@@ -10,7 +10,12 @@ export const profile = {
   name: "Meghan Gowda B Y",
   shortName: "Meghan Gowda",
   initials: "MG",
-  roles: ["Full-Stack Developer", "AI Developer", "App Developer"],
+  title: "App Developer | Software Developer | AI Developer",
+  roles: ["App Developer", "Software Developer", "AI Developer"],
+  intro:
+    "I build modern digital experiences, intelligent applications and AI-powered solutions that solve real-world problems.",
+  status: "Building at BNK Realtors",
+  focus: "Full-stack · Mobile · AI automation",
   location: "Bengaluru, India",
   timeZone: "Asia/Kolkata",
   email: "meghangowdru@gmail.com",
@@ -28,8 +33,9 @@ export const navSections = [
   { id: "home", label: "Home" },
   { id: "about", label: "About" },
   { id: "skills", label: "Skills" },
-  { id: "experience", label: "Experience" },
   { id: "projects", label: "Projects" },
+  { id: "experience", label: "Experience" },
+  { id: "education", label: "Education" },
   { id: "contact", label: "Contact" },
 ] as const;
 
@@ -40,20 +46,31 @@ export type SectionId = (typeof navSections)[number]["id"];
 /* ------------------------------------------------------------------ */
 
 export const aboutStatement =
-  "I’m an Electronics & Communication engineer who builds software end to end — Android apps in Kotlin, interfaces in React, and the data and AI layers that make them genuinely useful.";
+  "I design and build software end to end: web platforms, mobile apps and the AI and automation that run behind them.";
 
 export const aboutParagraphs = [
-  "I’m currently an App Developer Intern at BNK Realtors, building applications with AI-powered development workflows.",
-  "Before that I shipped two Android apps with three Generative AI use cases at MindMatrix, and as a Data Analytics Intern at TechMiya I cleaned and validated data from three sources and built the Power BI dashboards the team reported from.",
-  "I’m most interested in full-stack development and automation: connecting a clean interface to reliable data, then letting software take over the repetitive work.",
+  "My background is in Electronics & Communication Engineering, which taught me to think in systems before screens. Today that means internal tools for a real-estate business, Generative AI features in Android apps, and data work that turns raw records into clear reports.",
+  "I care about software that earns its place: a clean interface, reliable data underneath, and automation that takes repetitive work off people’s hands.",
 ];
 
-/** Only figures stated in the original portfolio or resume. */
-export const aboutStats = [
-  { value: 2, suffix: "", label: "Android apps delivered at MindMatrix" },
-  { value: 3, suffix: "", label: "Generative AI use cases shipped" },
-  { value: 50, suffix: "K+", label: "rows cleaned & validated at TechMiya" },
-  { value: 4, suffix: " hrs", label: "of manual reporting cut every week" },
+/** What I build, drawn directly from the skills and projects listed on this site. */
+export const capabilities = [
+  {
+    title: "Web platforms",
+    text: "Full-stack applications with React, Node.js and Django, backed by MySQL, MariaDB or Supabase.",
+  },
+  {
+    title: "Mobile apps",
+    text: "Native Android apps in Kotlin, and cross-platform builds with Capacitor.",
+  },
+  {
+    title: "AI & voice",
+    text: "Generative AI features, AI API integrations and voice AI built into real business workflows.",
+  },
+  {
+    title: "Automation",
+    text: "n8n workflows that connect tools, move data and remove repetitive manual work.",
+  },
 ] as const;
 
 export const education = [
@@ -61,18 +78,11 @@ export const education = [
     title: "B.E. Electronics & Communication Engineering",
     place: "Cambridge Institute of Technology",
     period: "2022 – 2026",
-    note: "CGPA 7.79",
-  },
-  {
-    title: "XII (PUC)",
-    place: "Sri Ranganatha PU College",
-    period: "2019 – 2021",
-    note: "95.66%",
   },
 ] as const;
 
 export type Recognition = {
-  kind: "Certification" | "Publication" | "Hackathon";
+  kind: "Certification" | "Publication";
   title: string;
   detail: string;
   href?: string;
@@ -95,118 +105,167 @@ export const recognition: Recognition[] = [
     title: "OCI 2025 Certified AI Foundations Associate",
     detail: "Oracle · Oct 2025",
   },
-  {
-    kind: "Hackathon",
-    title: "Finalist, Electrolython National Hackathon",
-    detail: "CMRIT · 2025 · SignSpeak, an ASL interpreter using CNN, OpenCV and TensorFlow",
-  },
 ];
 
 /* ------------------------------------------------------------------ */
 /* Skills                                                              */
 /* ------------------------------------------------------------------ */
 
-export type SkillIcon =
-  | { type: "brand"; name: BrandIconName }
-  | { type: "glyph"; name: GlyphIconName };
-
 export type BrandIconName =
   | "python"
   | "javascript"
-  | "typescript"
   | "html"
   | "css"
-  | "mysql"
-  | "postgresql"
-  | "kotlin"
   | "react"
+  | "kotlin"
   | "android"
-  | "compose"
-  | "gemini"
+  | "capacitor"
+  | "nodejs"
+  | "django"
+  | "mariadb"
+  | "mysql"
+  | "supabase"
+  | "n8n"
   | "git"
   | "github"
-  | "pandas"
-  | "numpy"
-  | "sklearn"
-  | "jupyter";
+  | "docker"
+  | "postman"
+  | "androidstudio"
+  | "linux"
+  | "npm"
+  | "gemini"
+  | "mcp";
 
 export type GlyphIconName =
+  | "database"
   | "sparkles"
+  | "plug"
+  | "mic"
+  | "code"
+  | "braces"
+  | "webhook"
+  | "network"
   | "workflow"
-  | "chart"
-  | "table"
   | "cloud"
-  | "shield"
+  | "brain"
+  | "prompt"
   | "bot"
-  | "line";
+  | "layers"
+  | "sparkle";
 
-export type Skill = {
-  name: string;
-  icon: SkillIcon;
-  /** Where the skill was actually used — shown on hover / focus. */
-  usedIn: string[];
-};
+export type SkillIcon = { type: "brand"; name: BrandIconName } | { type: "glyph"; name: GlyphIconName };
 
-export type SkillGroup = {
-  id: string;
-  title: string;
-  blurb: string;
-  skills: Skill[];
-};
+export type Skill = { name: string; icon: SkillIcon };
 
-export const skillGroups: SkillGroup[] = [
+export type SkillCategory = { id: string; title: string; skills: Skill[] };
+
+const brand = (name: BrandIconName): SkillIcon => ({ type: "brand", name });
+const glyph = (name: GlyphIconName): SkillIcon => ({ type: "glyph", name });
+
+/** The categories and skills Meghan listed for this portfolio. */
+export const skillCategories: SkillCategory[] = [
   {
-    id: "apps",
-    title: "Apps & Web",
-    blurb: "Native Android and modern web interfaces.",
+    id: "programming",
+    title: "Programming",
     skills: [
-      { name: "Kotlin", icon: { type: "brand", name: "kotlin" }, usedIn: ["2 Android apps at MindMatrix"] },
-      { name: "Android", icon: { type: "brand", name: "android" }, usedIn: ["2 Android apps at MindMatrix", "App development at BNK Realtors"] },
-      { name: "Jetpack Compose", icon: { type: "brand", name: "compose" }, usedIn: ["Android UI at MindMatrix"] },
-      { name: "React", icon: { type: "brand", name: "react" }, usedIn: ["This portfolio"] },
-      { name: "TypeScript", icon: { type: "brand", name: "typescript" }, usedIn: ["This portfolio"] },
-      { name: "JavaScript", icon: { type: "brand", name: "javascript" }, usedIn: ["This portfolio"] },
-      { name: "HTML", icon: { type: "brand", name: "html" }, usedIn: ["This portfolio"] },
-      { name: "CSS", icon: { type: "brand", name: "css" }, usedIn: ["This portfolio"] },
+      { name: "Python", icon: brand("python") },
+      { name: "JavaScript", icon: brand("javascript") },
+      { name: "SQL", icon: glyph("database") },
+      { name: "Kotlin", icon: brand("kotlin") },
+    ],
+  },
+  {
+    id: "frontend",
+    title: "Frontend",
+    skills: [
+      { name: "HTML", icon: brand("html") },
+      { name: "CSS", icon: brand("css") },
+      { name: "JavaScript", icon: brand("javascript") },
+      { name: "React", icon: brand("react") },
+    ],
+  },
+  {
+    id: "backend",
+    title: "Backend",
+    skills: [
+      { name: "Python", icon: brand("python") },
+      { name: "Node.js", icon: brand("nodejs") },
+      { name: "Django", icon: brand("django") },
+    ],
+  },
+  {
+    id: "mobile",
+    title: "Mobile",
+    skills: [
+      { name: "Android", icon: brand("android") },
+      { name: "Kotlin", icon: brand("kotlin") },
+      { name: "Capacitor", icon: brand("capacitor") },
+    ],
+  },
+  {
+    id: "database",
+    title: "Database",
+    skills: [
+      { name: "MariaDB", icon: brand("mariadb") },
+      { name: "MySQL", icon: brand("mysql") },
+      { name: "Supabase", icon: brand("supabase") },
     ],
   },
   {
     id: "ai",
     title: "AI & Automation",
-    blurb: "LLM features and workflows that remove manual work.",
     skills: [
-      { name: "Generative AI", icon: { type: "glyph", name: "sparkles" }, usedIn: ["3 GenAI use cases at MindMatrix", "OCI Generative AI Professional"] },
-      { name: "Gemini API", icon: { type: "brand", name: "gemini" }, usedIn: ["CommerceIQ executive summaries (Gemini 2.5 Flash-Lite)"] },
-      { name: "LLMs & Prompting", icon: { type: "glyph", name: "bot" }, usedIn: ["CommerceIQ", "MindMatrix GenAI apps"] },
-      { name: "AI-assisted development", icon: { type: "glyph", name: "workflow" }, usedIn: ["App development at BNK Realtors"] },
-      { name: "Python automation", icon: { type: "brand", name: "python" }, usedIn: ["Automated reporting in CommerceIQ", "Validation pipeline in KYC Data Quality"] },
-      { name: "Computer vision", icon: { type: "glyph", name: "shield" }, usedIn: ["SignSpeak — CNN, OpenCV, TensorFlow (hackathon finalist)"] },
+      { name: "Generative AI", icon: glyph("sparkles") },
+      { name: "n8n", icon: brand("n8n") },
+      { name: "AI API Integration", icon: glyph("plug") },
+      { name: "Voice AI", icon: glyph("mic") },
     ],
   },
   {
-    id: "data",
-    title: "Data & Backend",
-    blurb: "Clean, queryable data underneath every product.",
+    id: "api",
+    title: "API & Integrations",
     skills: [
-      { name: "Python", icon: { type: "brand", name: "python" }, usedIn: ["CommerceIQ", "Customer Churn", "AML Detection", "KYC Data Quality", "Fuel Economy", "TechMiya"] },
-      { name: "SQL / MySQL", icon: { type: "brand", name: "mysql" }, usedIn: ["CommerceIQ (CTEs, window functions, views, indexes)", "AML Detection", "TechMiya"] },
-      { name: "PostgreSQL", icon: { type: "brand", name: "postgresql" }, usedIn: ["KYC Data Quality"] },
-      { name: "Pandas", icon: { type: "brand", name: "pandas" }, usedIn: ["Customer Churn", "Fuel Economy", "TechMiya data cleaning"] },
-      { name: "NumPy", icon: { type: "brand", name: "numpy" }, usedIn: ["Analytics projects"] },
-      { name: "Scikit-learn", icon: { type: "brand", name: "sklearn" }, usedIn: ["Customer Churn models", "AML anomaly detection"] },
-      { name: "Power BI & DAX", icon: { type: "glyph", name: "chart" }, usedIn: ["3 dashboards at TechMiya", "CommerceIQ", "Customer Churn", "AML", "KYC"] },
-      { name: "Excel", icon: { type: "glyph", name: "table" }, usedIn: ["TechMiya", "AML Detection", "KYC Data Quality"] },
+      { name: "REST APIs", icon: glyph("network") },
+      { name: "JSON", icon: glyph("braces") },
+      { name: "Webhooks", icon: glyph("webhook") },
+      { name: "API Integration", icon: glyph("plug") },
+      { name: "MCP (Model Context Protocol)", icon: brand("mcp") },
     ],
   },
   {
-    id: "tools",
-    title: "Tooling",
-    blurb: "The everyday kit for shipping and collaborating.",
+    id: "ml",
+    title: "AI & Machine Learning",
     skills: [
-      { name: "Git", icon: { type: "brand", name: "git" }, usedIn: ["Every project"] },
-      { name: "GitHub", icon: { type: "brand", name: "github" }, usedIn: ["Project repositories"] },
-      { name: "Jupyter", icon: { type: "brand", name: "jupyter" }, usedIn: ["Analysis notebooks"] },
-      { name: "AWS (basics)", icon: { type: "glyph", name: "cloud" }, usedIn: ["Foundational knowledge"] },
+      { name: "LLM Integration", icon: glyph("brain") },
+      { name: "Prompt Engineering", icon: glyph("prompt") },
+      { name: "AI Agents", icon: glyph("bot") },
+      { name: "Gemini API", icon: brand("gemini") },
+      { name: "OpenAI API", icon: glyph("sparkle") },
+      { name: "Embeddings", icon: glyph("layers") },
+      { name: "Pinecone", icon: glyph("database") },
+    ],
+  },
+  {
+    id: "devops",
+    title: "DevOps & Deployment",
+    skills: [
+      { name: "Docker", icon: brand("docker") },
+      { name: "Git", icon: brand("git") },
+      { name: "GitHub", icon: brand("github") },
+      { name: "Linux", icon: brand("linux") },
+      { name: "CI/CD", icon: glyph("workflow") },
+      { name: "Cloud Deployment", icon: glyph("cloud") },
+    ],
+  },
+  {
+    id: "devtools",
+    title: "Development Tools",
+    skills: [
+      { name: "VS Code", icon: glyph("code") },
+      { name: "Postman", icon: brand("postman") },
+      { name: "Android Studio", icon: brand("androidstudio") },
+      { name: "Git", icon: brand("git") },
+      { name: "npm", icon: brand("npm") },
     ],
   },
 ];
@@ -236,21 +295,6 @@ export const experience: Experience[] = [
       "Working with AI-powered development workflows across the build process.",
     ],
     tags: ["App development", "AI-assisted workflows", "Automation"],
-  },
-  {
-    role: "Data Analytics Intern",
-    company: "TechMiya",
-    location: "Bengaluru",
-    period: "Jul 2026 – Sep 2026",
-    summary: "Data quality, validation and reporting automation.",
-    points: [
-      "Improved data accuracy by 15% — fewer duplicate and missing records across 50K+ rows — by validating and cleaning data from 3 sources with SQL, Python (Pandas) and Excel.",
-      "Investigated data discrepancies by defining validation rules and tracing flagged records back to source data in SQL.",
-      "Cut manual reporting by 4 hours/week with 3 Power BI dashboards tracking 8 KPIs.",
-      "Presented findings and next steps in weekly insight reviews.",
-      "Documented validation rules, workflows and findings so each issue could be reviewed and repeated.",
-    ],
-    tags: ["SQL", "Python", "Pandas", "Power BI", "Excel"],
   },
   {
     role: "Android App Development Using Generative AI Intern",
@@ -434,6 +478,85 @@ export const projects: Project[] = [
     images: [],
     github: "https://github.com/meghangowdru-debug/Fuel-Economy-Data-Analysis",
     accent: "#B49CFF",
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* Featured projects                                                   */
+/* ------------------------------------------------------------------ */
+
+export type FeaturedProject = {
+  id: string;
+  title: string;
+  category: string;
+  /** Organisation the project was built for, when there is one. */
+  client?: string;
+  description: string;
+  stack: string[];
+  facts?: { value: string; label: string }[];
+  github?: string;
+  download?: { label: string; href: string };
+  /** Drives the placeholder visual until real screenshots are added. */
+  visual: "web" | "voice" | "studio" | "mobile" | "data";
+};
+
+/**
+ * The first three projects have no public repository, README or write-up yet,
+ * so they show only what their names state. Add a description, stack and any
+ * links here once Meghan provides them; never fill these in by guesswork.
+ */
+export const featuredProjects: FeaturedProject[] = [
+  {
+    id: "attendance-app",
+    title: "Attendance App",
+    category: "Attendance",
+    description: "An attendance tracking app.",
+    stack: [],
+    visual: "web",
+  },
+  {
+    id: "tele-crm-voice-ai",
+    title: "Tele CRM Voice AI",
+    category: "Voice AI",
+    description: "Voice AI for a tele-calling CRM.",
+    stack: [],
+    visual: "voice",
+  },
+  {
+    id: "ai-creative-studio",
+    title: "AI Creative Studio",
+    category: "Generative AI",
+    description: "An AI creative studio.",
+    stack: [],
+    visual: "studio",
+  },
+  {
+    id: "vidyarthi-bus",
+    title: "Vidyarthi Bus Android Application",
+    category: "Android app",
+    description:
+      "Real-time, crowdsourced college transport tracking and smart bus infrastructure in one Android app.",
+    stack: ["Kotlin", "Android", "Jetpack Compose", "Firebase", "Generative AI"],
+    github: "https://github.com/meghangowdru-debug/VidyarthiBus-Infrastructure",
+    download: {
+      label: "Download APK",
+      href: "https://drive.google.com/file/d/1XuWJSS_smqloyuEvzp2O-UgUikX0CCRF/view?usp=drivesdk",
+    },
+    visual: "mobile",
+  },
+  {
+    id: "customer-shopping-behavior",
+    title: "Customer Shopping Behavior Analysis",
+    category: "Data analytics",
+    description:
+      "End-to-end analysis of retail purchases: cleaning in Python, business questions in MySQL and a Power BI dashboard on revenue, subscriptions, discounts and loyalty.",
+    stack: ["Python", "Pandas", "NumPy", "MySQL", "Power BI", "Jupyter"],
+    facts: [
+      { value: "3,900", label: "customer purchases" },
+      { value: "18", label: "attributes analysed" },
+    ],
+    github: "https://github.com/meghangowdru-debug/customer-shopping-behavior-analysis",
+    visual: "data",
   },
 ];
 

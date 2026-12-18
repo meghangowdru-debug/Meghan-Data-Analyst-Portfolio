@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Check, Copy, Download, Paperclip, Phone, Send } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Download, Paperclip, Send } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { asset, profile } from "../data/portfolio";
 import { EASE_OUT } from "../lib/motion";
-import { GithubIcon, LeetcodeIcon, LinkedinIcon } from "./Icons";
+import { GithubIcon, LinkedinIcon } from "./Icons";
 import { Reveal, SplitText } from "./primitives";
 
 type Field = "name" | "email" | "message";
@@ -110,7 +110,7 @@ function ContactForm() {
   const subjectName = values.name.trim();
 
   return (
-    <div className="glass mail">
+    <div className="panel mail">
       <p className="mail-head mono" aria-hidden="true"><span className="mail-dot" /> New message</p>
       <form className="mail-form" onSubmit={submit} noValidate aria-describedby="contact-form-note">
         <div className="mail-toolbar">
@@ -196,7 +196,6 @@ export default function Contact() {
   const links = [
     { label: "LinkedIn", href: profile.links.linkedin, icon: LinkedinIcon },
     { label: "GitHub", href: profile.links.github, icon: GithubIcon },
-    { label: "LeetCode", href: profile.links.leetcode, icon: LeetcodeIcon },
   ];
 
   return (
@@ -204,7 +203,7 @@ export default function Contact() {
       <div className="contact-glow" aria-hidden="true" />
       <div className="container">
         <div className="section-meta">
-          <span className="mono">05</span>
+          <span className="mono">06</span>
           <motion.span
             className="section-rule"
             initial={{ scaleX: 0 }}
@@ -226,7 +225,7 @@ export default function Contact() {
 
         <div className="contact-grid">
           <Reveal className="contact-info">
-            <div className="glass contact-card">
+            <div className="panel contact-card">
             <div className="contact-card-head">
               <span className="contact-avatar" aria-hidden="true">
                 MG
@@ -237,8 +236,8 @@ export default function Contact() {
               </span>
             </div>
             <p className="contact-lead">
-              I’m open to developer roles and collaborations across app, full-stack and AI work. The quickest way to reach me is
-              email — I read everything.
+              Have a product, an internal tool or a workflow that needs building? I work across web, mobile and AI. Email is
+              the quickest way to reach me.
             </p>
             <CopyEmail />
             <ul className="contact-links">
@@ -253,16 +252,9 @@ export default function Contact() {
                 </li>
               ))}
               <li>
-                <a href={profile.phone.href}>
-                  <Phone aria-hidden="true" />
-                  <span>{profile.phone.display}</span>
-                  <ArrowUpRight aria-hidden="true" />
-                </a>
-              </li>
-              <li>
                 <a href={asset(profile.resumeFile)} download="Meghan_Gowda_B_Y_Resume.pdf">
                   <Download aria-hidden="true" />
-                  <span>Résumé (PDF)</span>
+                  <span>Download CV (PDF)</span>
                   <ArrowUpRight aria-hidden="true" />
                 </a>
               </li>

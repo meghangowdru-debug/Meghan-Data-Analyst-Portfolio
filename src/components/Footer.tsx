@@ -1,8 +1,7 @@
-import { motion } from "motion/react";
 import { ArrowUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { navSections, profile } from "../data/portfolio";
-import { EASE_OUT, scrollToTarget } from "../lib/motion";
+import { scrollToTarget } from "../lib/motion";
 
 function LocalTime() {
   const format = () =>
@@ -45,27 +44,6 @@ export default function Footer() {
             <ArrowUp aria-hidden="true" />
             <span className="sr-only">Back to top</span>
           </button>
-        </div>
-
-        <div className="footer-mark" aria-hidden="true">
-          {"Meghan Gowda".split("").map((char, i) => (
-            <span className="split-mask" key={i}>
-              <motion.span
-                className="split-inner"
-                initial={{ y: "100%" }}
-                whileInView={{ y: "0%" }}
-                viewport={{ once: true }}
-                transition={{ duration: 1.1, ease: EASE_OUT, delay: i * 0.03 }}
-              >
-                {char === " " ? " " : char}
-              </motion.span>
-            </span>
-          ))}
-        </div>
-
-        <div className="footer-bottom mono">
-          <span>© 2026 {profile.name}</span>
-          <span>Designed &amp; built with React, Motion &amp; GSAP</span>
         </div>
       </div>
     </footer>

@@ -1,11 +1,12 @@
 import { MotionConfig } from "motion/react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import About from "./components/About";
+import Assistant from "./components/Assistant";
 import Contact from "./components/Contact";
+import Education from "./components/Education";
 import Experience from "./components/Experience";
 import Footer from "./components/Footer";
 import Hero from "./components/Hero";
-import Loader from "./components/Loader";
 import Nav from "./components/Nav";
 import Projects from "./components/Projects";
 import Skills from "./components/Skills";
@@ -35,7 +36,12 @@ function useActiveSection() {
 export default function App() {
   const [ready, setReady] = useState(false);
   const active = useActiveSection();
-  const finishLoading = useCallback(() => setReady(true), []);
+  useEffect(() => {
+    // No intro screen: show the page straight away. Waiting one frame lets the
+    // hero mount hidden first, so its entrance animation still plays.
+    const frame = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     startSmoothScroll();
@@ -47,7 +53,7 @@ export default function App() {
     document.documentElement.classList.add("is-ready");
     // Layout settles once fonts and the hero mount; re-measure triggers.
     const id = window.setTimeout(() => ScrollTrigger.refresh(), 200);
-    // Honour deep links such as /#projects after the intro finishes.
+    // Honour deep links such as /#projects once the page is ready.
     const hash = window.location.hash;
     const target = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
     if (target) scrollToTarget(target, true);
@@ -59,7 +65,6 @@ export default function App() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      {!ready && <Loader onDone={finishLoading} />}
       <Spotlight />
       <div className="grain" aria-hidden="true" />
       <Nav active={active} ready={ready} />
@@ -67,11 +72,13 @@ export default function App() {
         <Hero ready={ready} />
         <About />
         <Skills />
-        <Experience />
         <Projects />
+        <Experience />
+        <Education />
         <Contact />
       </main>
       <Footer />
+      <Assistant ready={ready} />
     </MotionConfig>
   );
 }

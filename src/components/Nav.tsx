@@ -1,29 +1,21 @@
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { asset, navSections, profile, type SectionId } from "../data/portfolio";
+import { navSections, profile, type SectionId } from "../data/portfolio";
 import { EASE_IN_OUT, EASE_OUT, lockScroll, scrollToTarget } from "../lib/motion";
 import { GithubIcon, LinkedinIcon } from "./Icons";
 import ThemeToggle from "./ThemeToggle";
 
 export default function Nav({ active, ready }: { active: SectionId; ready: boolean }) {
   const [open, setOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Hide while scrolling down, reveal on scroll up.
+  // The bar stays visible the whole time; it gains a glass background once scrolled.
   useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 40);
-      if (Math.abs(y - last) > 6) {
-        setHidden(y > last && y > 400);
-        last = y;
-      }
-    };
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -79,8 +71,8 @@ export default function Nav({ active, ready }: { active: SectionId; ready: boole
       <motion.header
         className={`nav${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}
         initial={{ y: -40, opacity: 0 }}
-        animate={ready ? { y: hidden && !open ? -110 : 0, opacity: 1 } : { y: -40, opacity: 0 }}
-        transition={{ duration: 0.8, ease: EASE_OUT, delay: ready && !scrolled ? 0.5 : 0 }}
+        animate={ready ? { y: 0, opacity: 1 } : { y: -40, opacity: 0 }}
+        transition={{ duration: 0.8, ease: EASE_OUT, delay: ready && !scrolled ? 0.15 : 0 }}
       >
         <nav className="nav-inner" aria-label="Main">
           <a className="nav-brand" href="#home" onClick={go("home")} aria-label={`${profile.name} — back to top`}>
@@ -117,8 +109,8 @@ export default function Nav({ active, ready }: { active: SectionId; ready: boole
 
           <div className="nav-actions">
             <ThemeToggle />
-            <a className="nav-cta" href={asset(profile.resumeFile)} target="_blank" rel="noopener noreferrer">
-              Résumé <ArrowUpRight aria-hidden="true" />
+            <a className="nav-cta" href="#contact" onClick={go("contact")}>
+              Let’s talk <ArrowUpRight aria-hidden="true" />
             </a>
 
             <button
@@ -183,9 +175,6 @@ export default function Nav({ active, ready }: { active: SectionId; ready: boole
                 </a>
                 <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
                   <LinkedinIcon />
-                </a>
-                <a href={asset(profile.resumeFile)} target="_blank" rel="noopener noreferrer">
-                  Résumé
                 </a>
               </div>
             </motion.div>
