@@ -52,7 +52,7 @@ export default function Nav({ active, ready }: { active: SectionId; ready: boole
   }, [open]);
 
   useEffect(() => {
-    const onResize = () => window.innerWidth > 900 && setOpen(false);
+    const onResize = () => window.innerWidth >= 1100 && setOpen(false);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
@@ -108,7 +108,7 @@ export default function Nav({ active, ready }: { active: SectionId; ready: boole
           <div className="nav-actions">
             <ThemeToggle />
             <a className="nav-cta" href="#contact" onClick={go("contact")}>
-              Let’s talk <ArrowUpRight aria-hidden="true" />
+              Let’s Talk <ArrowUpRight aria-hidden="true" />
             </a>
 
             <button

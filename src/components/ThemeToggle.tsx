@@ -27,7 +27,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
           exit={{ rotate: 90, scale: 0.4, opacity: 0 }}
           transition={{ duration: 0.35, ease: EASE_OUT }}
         >
-          {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          {theme === "dark" ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
         </motion.span>
       </AnimatePresence>
     </button>

@@ -9,7 +9,7 @@
       content="Meghan Gowda B Y is a Bengaluru-based App, Software and AI Developer building Android apps, Generative AI features and data products."
     />
     <meta name="author" content="Meghan Gowda B Y" />
-    <meta name="theme-color" content="#09090B" />
+    <meta name="theme-color" content="#070B13" />
     <meta name="color-scheme" content="dark light" />
     <script>
       // If the app's files fail to load (for example, a page opened while a new
@@ -23,10 +23,10 @@
       }, true);
     </script>
     <script>
-      // Apply the saved (or system) theme before first paint to avoid a flash.
+      // Apply the saved theme before first paint to avoid a flash.
       (function () {
-        var KEY = 'portfolio-theme';
-        var COLORS = { dark: '#09090B', light: '#F7F7F5' };
+        var KEY = 'portfolio-theme-orange';
+        var COLORS = { dark: '#070B13', light: '#FAF6F1' };
         var root = document.documentElement;
         function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
         function set(theme) {
@@ -35,13 +35,8 @@
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute('content', COLORS[theme]);
         }
-        var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
-        var saved = stored();
-        set(saved === 'light' || saved === 'dark' ? saved : mq && mq.matches ? 'light' : 'dark');
-        // Follow the OS setting until the visitor picks a theme themselves.
-        if (mq && mq.addEventListener) {
-          mq.addEventListener('change', function (e) { if (!stored()) set(e.matches ? 'light' : 'dark'); });
-        }
+        // The site is designed dark first; visitors can switch to light.
+        set(stored() === 'light' ? 'light' : 'dark');
       })();
     </script>
 
@@ -63,7 +58,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&family=Instrument+Serif:ital@0;1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap"
     />
 
     <script type="application/ld+json">
@@ -85,8 +80,8 @@
 
     <style>
       /* Page colour before the app's own styles arrive. */
-      html { background: #09090b; }
-      html[data-theme="light"] { background: #f7f7f5; }
+      html { background: #070b13; }
+      html[data-theme="light"] { background: #faf6f1; }
       /* Only shown when the app could not load, even after a retry. */
       .load-error { display: none; max-width: 34rem; margin: 22vh auto 0; padding: 24px; font: 17px/1.6 system-ui, sans-serif; color: #f4f4f5; }
       html[data-theme="light"] .load-error { color: #0b0b0d; }

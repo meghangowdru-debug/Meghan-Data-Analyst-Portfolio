@@ -66,7 +66,6 @@ export default function App() {
         Skip to content
       </a>
       <Spotlight />
-      <div className="grain" aria-hidden="true" />
       <Nav active={active} ready={ready} />
       <main id="main" tabIndex={-1}>
         <Hero ready={ready} />
