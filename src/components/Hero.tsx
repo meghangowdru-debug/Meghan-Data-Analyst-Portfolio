@@ -1,7 +1,8 @@
 import { motion } from "motion/react";
 import { ArrowUpRight, Code2, Laptop, Mail, Sparkles } from "lucide-react";
-import { asset, profile } from "../data/portfolio";
+import { profile } from "../data/portfolio";
 import { EASE_OUT, scrollToTarget } from "../lib/motion";
+import HeroScene from "./HeroScene";
 import { GithubIcon, LinkedinIcon } from "./Icons";
 
 const nameLines = ["Meghan", "Gowda B Y"];
@@ -26,25 +27,7 @@ export default function Hero({ ready }: { ready: boolean }) {
       <div className="hero-panel">
         {ready && (
           <>
-            <motion.div
-              className="hero-visual"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1.1, ease: EASE_OUT, delay: 0.15 }}
-            >
-              <picture>
-                <source media="(max-width: 1099px)" srcSet={asset(profile.heroArt.small)} width={1184} height={1158} />
-                <img
-                  className="hero-art"
-                  src={asset(profile.heroArt.wide)}
-                  alt={`Portrait of ${profile.name}`}
-                  width={2788}
-                  height={1498}
-                  fetchPriority="high"
-                  decoding="async"
-                />
-              </picture>
-            </motion.div>
+            <HeroScene />
 
             <div className="hero-text">
               <motion.p className="hero-status" {...rise(0.1)}>

@@ -3891,10 +3891,21 @@ html[data-theme="light"] .hero-panel {
   margin: 0;
   pointer-events: none;
 }
-.hero-art {
-  width: 100%;
-  height: 100%;
+.hero-scene {
+  position: absolute;
+  inset: 0;
+}
+.hero-scene img {
+  position: absolute;
   max-width: none;
+}
+.hero-scene .is-moving {
+  will-change: transform;
+}
+/* Slow device or reduced motion: ease back to a plain picture. */
+.hero-scene.is-still .is-moving {
+  will-change: auto;
+  transition: transform 0.5s var(--ease-out);
 }
 .hero-text {
   position: relative;
@@ -4291,10 +4302,14 @@ html[data-theme="light"] .nav-pill {
     align-self: flex-end;
     width: min(100%, 640px);
     height: auto;
+    aspect-ratio: 740 / 724;
     margin-top: 12px;
   }
-  .hero-art {
-    height: auto;
+  /* Only the portrait part of the scene; the rest runs past the edges. */
+  .hero-scene {
+    inset: -14.92% auto auto -109.32%;
+    width: 209.32%;
+    height: 114.92%;
   }
   .nav {
     padding-inline: 12px;

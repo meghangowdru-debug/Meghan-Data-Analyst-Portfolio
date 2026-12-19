@@ -27,8 +27,6 @@ export const profile = {
   },
   resumeFile: "resume/Meghan_Gowda_B_Y_Resume.pdf",
   portrait: "images/meghan-portrait-office.jpg",
-  /** Hero artwork (portrait, glass frame, ribbon). Editable source: design/hero-art.svg */
-  heroArt: { wide: "images/hero-art.webp", small: "images/hero-art-small.webp" },
 } as const;
 
 export const navSections = [
