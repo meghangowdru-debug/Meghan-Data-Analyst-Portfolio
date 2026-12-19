@@ -26,7 +26,7 @@ export const profile = {
     leetcode: "https://leetcode.com/u/4dVSNovab5/",
   },
   resumeFile: "resume/Meghan_Gowda_B_Y_Resume.pdf",
-  portrait: "images/meghan-portrait.jpg",
+  portrait: "images/meghan-portrait-office.jpg",
 } as const;
 
 export const navSections = [

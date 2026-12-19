@@ -19,6 +19,9 @@ export default function Hero({ ready }: { ready: boolean }) {
   useEffect(() => {
     const section = sectionRef.current;
     if (!section || !ready || prefersReducedMotion()) return;
+    // Stacked layout: the photo sits below the text, so fading the hero on scroll
+    // would wash it out just as it comes into view.
+    if (window.matchMedia("(max-width: 900px)").matches) return;
     const ctx = gsap.context(() => {
       const scrollOut = { trigger: section, start: "top top", end: "bottom top", scrub: true };
       gsap.fromTo(".hero-text-scroll", { yPercent: 0, opacity: 1 }, { yPercent: -12, opacity: 0, ease: "none", scrollTrigger: scrollOut });
@@ -159,19 +162,14 @@ export default function Hero({ ready }: { ready: boolean }) {
                   <img
                     src={asset(profile.portrait)}
                     alt={`Portrait of ${profile.name}`}
-                    width={480}
-                    height={640}
+                    width={1000}
+                    height={1250}
                     fetchPriority="high"
                     decoding="async"
                   />
                 </div>
                 <span className="portrait-corner portrait-corner--tl" aria-hidden="true" />
                 <span className="portrait-corner portrait-corner--br" aria-hidden="true" />
-                <figcaption className="portrait-card">
-                  <span className="mono">Focus</span>
-                  <strong>{profile.focus}</strong>
-                  <span>{profile.location}</span>
-                </figcaption>
               </figure>
             </div>
           </motion.div>
