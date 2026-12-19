@@ -24,8 +24,7 @@ export default function Spotlight() {
       // Ease toward the pointer so the light glides rather than snaps.
       pos.x += (target.x - pos.x) * 0.12;
       pos.y += (target.y - pos.y) * 0.12;
-      el.style.setProperty("--spot-x", `${pos.x.toFixed(1)}px`);
-      el.style.setProperty("--spot-y", `${pos.y.toFixed(1)}px`);
+      el.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0)`;
       if (Math.abs(target.x - pos.x) + Math.abs(target.y - pos.y) > 0.3) {
         frame = requestAnimationFrame(render);
       } else {

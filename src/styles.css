@@ -259,7 +259,7 @@ main:focus {
 /* Film grain — a single static noise tile (kept still for a calmer feel). */
 .grain {
   position: fixed;
-  inset: -50%;
+  inset: 0;
   z-index: 90;
   pointer-events: none;
   opacity: var(--grain-opacity);
@@ -368,7 +368,6 @@ main:focus {
   border: 1px solid var(--line-2);
   color: var(--ink);
   background: var(--tint);
-  backdrop-filter: blur(10px);
 }
 .btn-ghost::before {
   background: var(--ink);
@@ -383,16 +382,20 @@ main:focus {
    ------------------------------------------------------------------ */
 .spotlight {
   position: fixed;
-  inset: 0;
+  top: -520px;
+  left: -520px;
   z-index: 0;
+  width: 1040px;
+  height: 1040px;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.8s var(--ease-out);
   background: radial-gradient(
-    520px circle at var(--spot-x, 50%) var(--spot-y, 30%),
+    closest-side,
     color-mix(in srgb, var(--accent) var(--spot-strength), transparent),
     transparent 70%
   );
+  will-change: transform;
 }
 .spotlight.is-on {
   opacity: 1;
@@ -427,14 +430,12 @@ main#main,
   padding: 8px 8px 8px 10px;
   border: 1px solid transparent;
   border-radius: 999px;
-  transition: background-color 0.6s var(--ease-out), border-color 0.6s var(--ease-out), backdrop-filter 0.6s;
+  transition: background-color 0.6s var(--ease-out), border-color 0.6s var(--ease-out);
 }
 .nav.is-scrolled .nav-inner,
 .nav.is-open .nav-inner {
   background: color-mix(in srgb, var(--bg) 90%, transparent);
   border-color: var(--line);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
 }
 .nav-brand {
   display: flex;
@@ -476,8 +477,6 @@ main#main,
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--nav-links-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
 }
 .nav-link {
   position: relative;
@@ -500,25 +499,9 @@ main#main,
   background: var(--pill);
   box-shadow: inset 0 0 0 1px var(--pill-ring);
 }
+/* Sits above the sliding highlight. */
 .nav-link-text {
   position: relative;
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-}
-.nav-link-text::after {
-  content: attr(data-text);
-  position: absolute;
-  left: 0;
-  top: 100%;
-  color: var(--ink);
-}
-.nav-link-text,
-.nav-link-text::after {
-  transition: transform 0.5s var(--ease-out);
-}
-.nav-link:hover .nav-link-text {
-  transform: translateY(-100%);
 }
 .nav-cta {
   display: inline-flex;
@@ -1632,8 +1615,6 @@ main#main,
   border: 1px solid var(--line-2);
   border-radius: var(--radius);
   background: var(--surface);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
 }
 .status-dot {
   position: relative;
@@ -1701,14 +1682,6 @@ main#main,
   opacity: 1;
 }
 
-.spotlight {
-  background: radial-gradient(
-    520px circle at var(--spot-x, 50%) var(--spot-y, 30%),
-    color-mix(in srgb, var(--accent) var(--spot-strength), transparent),
-    transparent 70%
-  );
-}
-
 /* ==================================================================
    NAV / FOOTER touches
    ================================================================== */
@@ -1738,9 +1711,7 @@ main#main,
   position: absolute;
   aspect-ratio: 1;
   border-radius: 50%;
-  filter: blur(70px);
   opacity: var(--glow-opacity);
-  animation: drift 22s ease-in-out infinite alternate;
 }
 .hero-glow--a {
   top: -22vw;
@@ -1753,12 +1724,6 @@ main#main,
   left: -14vw;
   width: 44vw;
   background: radial-gradient(circle, color-mix(in srgb, var(--accent-2) 22%, transparent), transparent 65%);
-  animation-delay: -8s;
-}
-@keyframes drift {
-  to {
-    transform: translate3d(-4vw, 3vw, 0) scale(1.08);
-  }
 }
 .hero-grid {
   position: absolute;
@@ -3841,8 +3806,6 @@ html[data-theme="light"] {
   background: var(--gb-sheen), var(--gb-bg);
   color: var(--ink);
   box-shadow: var(--gb-shadow);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
   transition:
     background-color 0.4s var(--ease-out),
     border-color 0.4s var(--ease-out),
@@ -3927,12 +3890,13 @@ html[data-theme="light"] {
   --gl-bg: rgba(255, 255, 255, 0.045);
   --gl-bg-hover: rgba(255, 255, 255, 0.075);
   --gl-bg-strong: rgba(16, 16, 22, 0.58);
+  --gl-bg-solid: rgba(17, 18, 25, 0.975);
+  --gl-bg-cover: #111219;
   --gl-chip: rgba(255, 255, 255, 0.06);
   --gl-border: rgba(255, 255, 255, 0.11);
   --gl-border-hover: rgba(255, 255, 255, 0.22);
   --gl-edge: inset 0 1px 0 rgba(255, 255, 255, 0.09);
-  --gl-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.75);
-  --gl-blur: blur(22px) saturate(160%);
+  --gl-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.7);
   --amb-1: rgba(34, 211, 238, 0.2);
   --amb-2: rgba(139, 92, 246, 0.22);
   --amb-3: rgba(236, 72, 153, 0.13);
@@ -3942,11 +3906,13 @@ html[data-theme="light"] {
   --gl-bg: rgba(255, 255, 255, 0.5);
   --gl-bg-hover: rgba(255, 255, 255, 0.7);
   --gl-bg-strong: rgba(250, 250, 252, 0.7);
+  --gl-bg-solid: rgba(248, 249, 252, 0.975);
+  --gl-bg-cover: #f8f9fc;
   --gl-chip: rgba(255, 255, 255, 0.6);
   --gl-border: rgba(12, 12, 14, 0.08);
   --gl-border-hover: rgba(12, 12, 14, 0.16);
   --gl-edge: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --gl-shadow: 0 24px 50px -30px rgba(12, 12, 14, 0.25);
+  --gl-shadow: 0 14px 28px -20px rgba(12, 12, 14, 0.26);
   --amb-1: rgba(34, 211, 238, 0.22);
   --amb-2: rgba(139, 92, 246, 0.16);
   --amb-3: rgba(236, 72, 153, 0.12);
@@ -3954,42 +3920,27 @@ html[data-theme="light"] {
 }
 
 /* Ambient light behind everything (the html background stays the base colour).
-   Two still layers of glows cross-fade slowly, so the light seems to drift
-   without moving or rescaling a full-screen layer. */
+   Kept still: animating a full-screen layer under glass makes the browser
+   redraw the whole page on every frame. */
 body {
   background: transparent;
 }
-body::before,
-body::after {
+body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-}
-body::before {
   background:
     radial-gradient(42vw 42vw at 84% 18%, var(--amb-1), transparent 70%),
     radial-gradient(46vw 46vw at 10% 42%, var(--amb-2), transparent 70%),
     radial-gradient(40vw 40vw at 82% 70%, var(--amb-3), transparent 70%),
     radial-gradient(42vw 42vw at 22% 92%, var(--amb-4), transparent 70%);
 }
-body::after {
-  background:
-    radial-gradient(44vw 44vw at 62% 10%, var(--amb-2), transparent 70%),
-    radial-gradient(42vw 42vw at 26% 30%, var(--amb-1), transparent 70%),
-    radial-gradient(44vw 44vw at 92% 56%, var(--amb-4), transparent 70%),
-    radial-gradient(40vw 40vw at 44% 86%, var(--amb-3), transparent 70%);
-  opacity: 0;
-  animation: ambient-fade 16s ease-in-out infinite alternate;
-}
-@keyframes ambient-fade {
-  to {
-    opacity: 1;
-  }
-}
 
-/* Large frosted surfaces */
+/* Large frosted surfaces. No backdrop blur: only the soft ambient light is behind
+   them, so blurring it looks the same and makes scrolling slow. The bar
+   and windows that content passes behind use a nearly solid tint instead. */
 .panel,
 .glow-card,
 .job-current,
@@ -4004,8 +3955,6 @@ body::after {
   border: 1px solid var(--gl-border);
   background: var(--gl-bg);
   box-shadow: var(--gl-edge), var(--gl-shadow);
-  -webkit-backdrop-filter: var(--gl-blur);
-  backdrop-filter: var(--gl-blur);
 }
 .glow-card:hover,
 .job-row:hover,
@@ -4070,16 +4019,12 @@ body::after {
   border-color: var(--gl-border);
   background: var(--gl-bg);
   box-shadow: var(--gl-edge);
-  -webkit-backdrop-filter: var(--gl-blur);
-  backdrop-filter: var(--gl-blur);
 }
 .nav.is-scrolled .nav-inner,
 .nav.is-open .nav-inner {
   border-color: var(--gl-border);
-  background: var(--gl-bg-strong);
+  background: var(--gl-bg-solid);
   box-shadow: var(--gl-edge), var(--gl-shadow);
-  -webkit-backdrop-filter: blur(26px) saturate(170%);
-  backdrop-filter: blur(26px) saturate(170%);
 }
 /* The highlight that slides between menu items. Tinted with the accent colour:
    plain glass on the glass bar was invisible, most of all in light mode. */
@@ -4101,17 +4046,23 @@ html[data-theme="light"] .nav-pill {
 html[data-theme="light"] .nav-link.is-active {
   color: #fff;
 }
-.nav-link.is-active .nav-link-text::after {
-  color: inherit;
-}
 
 /* Overlays: phone menu, project window, assistant */
 .menu-overlay,
 .pv-panel,
 .ai-panel {
   border-color: var(--gl-border);
-  background: var(--gl-bg-strong);
+  background: var(--gl-bg-solid);
   box-shadow: var(--gl-edge), var(--gl-shadow);
+}
+/* These two cover the page, so nothing should show through. */
+.menu-overlay,
+.pv-panel {
+  background: var(--gl-bg-cover);
+}
+/* The assistant is small and opens over the page, so it keeps real frosted glass. */
+.ai-panel {
+  background: var(--gl-bg-strong);
   -webkit-backdrop-filter: blur(30px) saturate(170%);
   backdrop-filter: blur(30px) saturate(170%);
 }
@@ -4139,12 +4090,6 @@ html[data-theme="light"] .ai-msg--bot {
 .skill-list li:hover {
   border-color: var(--gl-border-hover);
   background: var(--gl-bg-hover);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body::after {
-    animation: none;
-  }
 }
 
 /* The old contact glow was clipped at the section's bottom edge, drawing a
@@ -4203,8 +4148,6 @@ html[data-theme="light"] .ai-msg--bot {
   border-radius: 999px;
   background: var(--gl-bg);
   box-shadow: var(--gl-edge), 0 8px 24px -14px rgba(0, 0, 0, 0.5);
-  backdrop-filter: var(--gl-blur);
-  -webkit-backdrop-filter: var(--gl-blur);
   font-size: clamp(0.92rem, 1.1vw, 1.02rem);
   font-weight: 500;
   letter-spacing: -0.01em;

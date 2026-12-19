@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { asset, type Project } from "../data/portfolio";
 import { EASE_IN_OUT, EASE_OUT, lockScroll } from "../lib/motion";
 import { GithubIcon } from "./Icons";
@@ -70,7 +71,8 @@ export default function ProjectView({
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
+  // Rendered on <body> so the window sits above the menu bar, not behind it.
+  return createPortal(
     <motion.div
       className="pv"
       role="dialog"
@@ -247,6 +249,7 @@ export default function ProjectView({
           </AnimatePresence>
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }

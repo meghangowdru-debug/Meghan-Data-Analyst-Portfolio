@@ -99,9 +99,7 @@ export default function Nav({ active, ready }: { active: SectionId; ready: boole
                       transition={{ type: "spring", stiffness: 240, damping: 28 }}
                     />
                   )}
-                  <span className="nav-link-text" data-text={label}>
-                    {label}
-                  </span>
+                  <span className="nav-link-text">{label}</span>
                 </a>
               </li>
             ))}
