@@ -96,7 +96,7 @@ export default function Nav({ active, ready }: { active: SectionId; ready: boole
                     <motion.span
                       className="nav-pill"
                       layoutId="nav-pill"
-                      transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                      transition={{ type: "spring", stiffness: 240, damping: 28 }}
                     />
                   )}
                   <span className="nav-link-text" data-text={label}>
