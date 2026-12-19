@@ -12,6 +12,17 @@
     <meta name="theme-color" content="#09090B" />
     <meta name="color-scheme" content="dark light" />
     <script>
+      // If the app's files fail to load (for example, a page opened while a new
+      // version is being deployed), reload once; if that fails too, show a message.
+      window.addEventListener('error', function (e) {
+        if (!e.target || e.target.tagName !== 'SCRIPT') return;
+        var KEY = 'portfolio-load-retry', last = NaN;
+        try { last = Number(sessionStorage.getItem(KEY)); sessionStorage.setItem(KEY, String(Date.now())); } catch (err) {}
+        if (last === last && Date.now() - last > 30000) location.reload();
+        else document.documentElement.classList.add('load-failed');
+      }, true);
+    </script>
+    <script>
       // Apply the saved (or system) theme before first paint to avoid a flash.
       (function () {
         var KEY = 'portfolio-theme';
@@ -73,15 +84,24 @@
     </script>
 
     <style>
-      /* Shown until the app mounts — matches the loader so there is no flash. */
-      html { background: #08080a; }
-      html[data-theme="light"] { background: #f4f2ee; }
-      .boot { position: fixed; inset: 0; background: #0e0e12; }
-      html[data-theme="light"] .boot { background: #ebe8e2; }
+      /* Page colour before the app's own styles arrive. */
+      html { background: #09090b; }
+      html[data-theme="light"] { background: #f7f7f5; }
+      /* Only shown when the app could not load, even after a retry. */
+      .load-error { display: none; max-width: 34rem; margin: 22vh auto 0; padding: 24px; font: 17px/1.6 system-ui, sans-serif; color: #f4f4f5; }
+      html[data-theme="light"] .load-error { color: #0b0b0d; }
+      .load-failed .load-error { display: block; }
+      .load-error a { color: inherit; text-decoration: underline; }
     </style>
   </head>
   <body>
-    <div id="root"><div class="boot" role="status" aria-label="Loading portfolio"></div></div>
+    <div id="root">
+      <div class="load-error">
+        <h1>Meghan Gowda B Y</h1>
+        <p>App Developer, Software Developer, AI Developer</p>
+        <p>This page didn’t finish loading. <a href="">Reload the page</a>, or email <a href="mailto:meghangowdru@gmail.com">meghangowdru@gmail.com</a>.</p>
+      </div>
+    </div>
     <noscript>
       <p style="font-family: system-ui, sans-serif; color: #eeebe4; padding: 24px">
         Meghan Gowda B Y — App, Software &amp; AI Developer. This portfolio needs JavaScript for its interactive features.
